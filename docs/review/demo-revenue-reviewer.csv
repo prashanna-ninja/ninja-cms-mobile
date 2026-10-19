@@ -1,0 +1,40 @@
+AdviserName,DatePaid,FeeAmount,GST,NetTotal_Exc_GST,NetTotal_Inc_GST,TransactionId,AdviserCode,ClientName,clientaccountcode,ProductProviderName,subproductcode,feetypename,upfrontorongoing,ProductRelatedTo
+John Reviewer,15/05/2026,412.60,41.26,371.34,408.47,DEMO-REV-001,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/05/2026,352.26,35.23,317.03,348.73,DEMO-REV-002,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/05/2026,213.17,21.32,191.85,211.03,DEMO-REV-003,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/05/2026,177.09,17.71,159.38,175.32,DEMO-REV-004,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/05/2026,96.85,9.69,87.16,95.88,DEMO-REV-005,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/05/2026,73.20,7.32,65.88,72.47,DEMO-REV-006,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/06/2026,401.44,40.14,361.30,397.43,DEMO-REV-007,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/06/2026,365.27,36.53,328.74,361.61,DEMO-REV-008,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/06/2026,200.29,20.03,180.26,198.29,DEMO-REV-009,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/06/2026,183.77,18.38,165.39,181.93,DEMO-REV-010,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/06/2026,92.35,9.23,83.11,91.42,DEMO-REV-011,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/06/2026,71.16,7.12,64.04,70.44,DEMO-REV-012,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/07/2026,416.83,41.68,375.15,412.67,DEMO-REV-013,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/07/2026,376.93,37.69,339.24,373.16,DEMO-REV-014,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/07/2026,202.10,20.21,181.89,200.08,DEMO-REV-015,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/07/2026,179.88,17.99,161.89,178.08,DEMO-REV-016,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/07/2026,97.73,9.77,87.96,96.76,DEMO-REV-017,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/07/2026,77.52,7.75,69.77,76.75,DEMO-REV-018,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/08/2026,423.24,42.32,380.92,419.01,DEMO-REV-019,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/08/2026,361.23,36.12,325.11,357.62,DEMO-REV-020,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/08/2026,220.00,22.00,198.00,217.80,DEMO-REV-021,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/08/2026,176.61,17.66,158.95,174.84,DEMO-REV-022,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/08/2026,99.96,10.00,89.96,98.96,DEMO-REV-023,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/08/2026,72.64,7.26,65.38,71.92,DEMO-REV-024,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/09/2026,405.06,40.51,364.55,401.01,DEMO-REV-025,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/09/2026,351.05,35.11,315.94,347.53,DEMO-REV-026,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/09/2026,205.98,20.60,185.38,203.92,DEMO-REV-027,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/09/2026,190.85,19.09,171.76,188.94,DEMO-REV-028,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/09/2026,93.42,9.34,84.08,92.49,DEMO-REV-029,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/09/2026,74.81,7.48,67.33,74.06,DEMO-REV-030,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/10/2026,425.83,42.58,383.25,421.58,DEMO-REV-031,DEMO01,John Doe,DW100201,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/10/2026,360.34,36.03,324.31,356.74,DEMO-REV-032,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Ongoing advice fee,ongoing,Investment
+John Reviewer,15/10/2026,211.00,21.10,189.90,208.89,DEMO-REV-033,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/10/2026,176.91,17.69,159.22,175.14,DEMO-REV-034,DEMO01,Priya Example,SS553088,Sample Super Fund,,Ongoing advice fee,ongoing,Superannuation
+John Reviewer,15/10/2026,92.25,9.22,83.03,91.33,DEMO-REV-035,DEMO01,Sam Test,EL778120,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,15/10/2026,72.02,7.20,64.82,71.30,DEMO-REV-036,DEMO01,Chris Demo,EL778164,Example Life Insurance,,Ongoing advice fee,ongoing,Insurance
+John Reviewer,22/06/2026,2750.00,275.00,2475.00,2722.50,DEMO-REV-037,DEMO01,Jane Citizen,DW100245,Demo Wrap Platform,,Statement of advice fee,upfront,Investment
+John Reviewer,03/08/2026,1480.00,148.00,1332.00,1465.20,DEMO-REV-038,DEMO01,Sam Test,EL778120,Example Life Insurance,,Insurance upfront commission,upfront,Insurance
+John Reviewer,29/09/2026,3300.00,330.00,2970.00,3267.00,DEMO-REV-039,DEMO01,Alex Sample,SS553010,Sample Super Fund,,Statement of advice fee,upfront,Superannuation
