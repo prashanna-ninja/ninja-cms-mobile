@@ -346,14 +346,15 @@ export function useUploadFile(adviceId: string | undefined, clientId: string) {
 /* ------------------------- ongoing client ------------------------- */
 
 export type ConsentAction =
-  | { action: "setup"; nextDueOn: string }
-  | { action: "received"; file: PickedFile }
-  | { action: "not_renewed" };
+  | { action: "setup"; name: string; nextDueOn: string }
+  | { action: "received"; arrangementId: string; file: PickedFile }
+  | { action: "not_renewed"; arrangementId: string };
 
 /**
- * POST {base}/annual-consent — the arrangement lifecycle (CMS lib/clients/annual-consent.ts, since 2026-10-06):
- * `setup` (next due date, when none is active) · `received` (the signed consent is uploaded, saved as a client
- * file, and the due date moves on a year) · `not_renewed` (cancels the arrangement).
+ * POST {base}/annual-consent — the arrangement lifecycle (CMS lib/clients/annual-consent.ts). Since 2026-10-16 a
+ * client has any number of **named** arrangements: `setup` (name ≤ 80, unique among active ones + next due date) ·
+ * `received` (arrangementId; the signed consent is uploaded, saved as a client file, and the due date moves on a
+ * year) · `not_renewed` (arrangementId; cancels it).
  */
 export function useConsentAction(adviceId: string | undefined, clientId: string) {
   const invalidate = useInvalidate(clientId, adviceId);
@@ -363,7 +364,7 @@ export function useConsentAction(adviceId: string | undefined, clientId: string)
       if (input.action !== "received") return apiFetch(url, { method: "POST", ...json(input) });
       const file = await uploadToStorage(input.file);
       try {
-        return await apiFetch(url, { method: "POST", ...json({ action: "received", file }) });
+        return await apiFetch(url, { method: "POST", ...json({ action: "received", arrangementId: input.arrangementId, file }) });
       } catch (err) {
         await discardUpload(file.bucketKey);
         throw err;

@@ -112,18 +112,30 @@ export type ClientNote = {
 };
 
 /** GET {base}/annual-consent — CMS lib/clients/annual-consent.ts listClientAnnualConsents + the route's `workflows`. */
-export type AnnualConsentResponse = {
-  arrangement: { status: "active" | "cancelled"; nextDueOn: string; daysUntil: number } | null;
+export type ConsentEvent = {
+  id: string;
+  kind: "setup" | "received" | "not_renewed";
+  dueOn: string;
+  note: string | null;
+  createdAt: string;
+  file: { id: string; fileName: string; fileUrl: string } | null;
+  recordedBy: { id: string; name: string } | null;
+};
+
+/** One named arrangement (CMS since 2026-10-16: a client can have several). */
+export type ConsentArrangement = {
+  id: string;
+  name: string;
+  status: "active" | "cancelled";
+  nextDueOn: string;
+  daysUntil: number;
   /** Newest first. */
-  events: {
-    id: string;
-    kind: "setup" | "received" | "not_renewed";
-    dueOn: string;
-    note: string | null;
-    createdAt: string;
-    file: { id: string; fileName: string; fileUrl: string } | null;
-    recordedBy: { id: string; name: string } | null;
-  }[];
+  events: ConsentEvent[];
+};
+
+export type AnnualConsentResponse = {
+  /** Active first, then by due date, then name. */
+  arrangements: ConsentArrangement[];
   review: {
     interval: "six_months" | "twelve_months";
     nextReviewOn: string;

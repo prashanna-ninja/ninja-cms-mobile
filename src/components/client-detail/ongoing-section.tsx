@@ -1,14 +1,15 @@
 import * as React from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, TextInput, View } from "react-native";
 
 import { useClientConsent, useConsentAction, useSaveReview } from "@/api/client-detail.api";
 import { C, Card, ErrorNote, F, Loading, PillButton, text } from "@/components/client-detail/ui";
 import { DateField } from "@/components/forms/date-field";
 import { formatCalendarDate, formatDateTime } from "@/lib/format";
-import { CalendarClock, Check, FileText, Repeat, Upload } from "@/lib/icons";
+import { CalendarClock, Check, ChevronDown, ChevronRight, FileText, Plus, Repeat, Upload } from "@/lib/icons";
 import { openUrl } from "@/lib/open-url";
 import { pickDocument } from "@/lib/pick-document";
 import { useOrgTheme } from "@/providers/org-theme-provider";
+import type { ConsentArrangement } from "@/types/client-detail.types";
 
 /** Web: "Overdue by N day(s)" / "Due today" / "Due tomorrow" / "Due in N days". */
 function dueLabel(daysUntil: number) {
@@ -42,10 +43,11 @@ function confirmAction(title: string, message: string, action: string, go: () =>
 }
 
 /**
- * Ongoing client — web ClientAnnualConsentTab (CMS since 2026-10-06):
- * - **Annual consent** is an arrangement: set it up with the next due date; then either upload the signed
- *   consent (saved as a client file, the due date moves on a year) or mark it not renewed (cancels it).
- *   The date can't be moved. History lists the events, newest first.
+ * Ongoing client — web ClientAnnualConsentTab:
+ * - **Annual consent** (CMS since 2026-10-16): any number of **named** arrangements, each with its own due date.
+ *   Set one up (name + next due date); then upload the signed consent (saved as a client file, the due date moves
+ *   on a year) or mark it not renewed (cancels it). The date can't be moved. Tap an arrangement for its actions
+ *   and history (newest first).
  * - **Review**: how often, next review, when it shows on the dashboard, and optionally a card added to a
  *   workflow stage that many days before.
  * Dates use the JS DateField (no native picker).
@@ -58,7 +60,10 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
 
   // Set-up form.
   const [setupOpen, setSetupOpen] = React.useState(false);
+  const [setupName, setSetupName] = React.useState("");
   const [setupDate, setSetupDate] = React.useState("");
+  // Which arrangement is expanded.
+  const [openId, setOpenId] = React.useState<string | null>(null);
   // Review form (null = the saved value).
   const [interval, setInterval] = React.useState<Interval | null>(null);
   const [nextReviewOn, setNextReviewOn] = React.useState<string | null>(null);
@@ -69,8 +74,8 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
 
   if (q.isPending) return <Loading />;
   if (q.isError) return <ErrorNote message={q.error.message} onRetry={() => void q.refetch()} />;
-  const { arrangement, events, review, workflows } = q.data;
-  const active = arrangement?.status === "active" ? arrangement : null;
+  const { review, workflows } = q.data;
+  const arrangements = q.data.arrangements ?? [];
 
   const rInterval = interval ?? review?.interval ?? null;
   const rNext = nextReviewOn ?? review?.nextReviewOn ?? "";
@@ -88,20 +93,13 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
     rToWorkflow !== review?.addToWorkflow ||
     (rToWorkflow && (rWorkflowId !== (review?.workflowId ?? "") || rStageId !== (review?.stageId ?? "")));
 
-  const tone = !active
-    ? { bg: "#F5F7FB", fg: "#5B6B8C" }
-    : active.daysUntil < 0
-      ? { bg: "#FEF2F2", fg: "#B91C1C" }
-      : active.daysUntil <= 60
-        ? { bg: "#FFFBEB", fg: "#B45309" }
-        : { bg: "#F0FDFA", fg: "#0F766E" };
-
   const onSetup = () =>
     consent.mutate(
-      { action: "setup", nextDueOn: setupDate },
+      { action: "setup", name: setupName.trim(), nextDueOn: setupDate },
       {
         onSuccess: () => {
           setSetupOpen(false);
+          setSetupName("");
           setSetupDate("");
           Alert.alert("Saved", "Annual consent set up.");
         },
@@ -109,7 +107,7 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
       },
     );
 
-  const onUpload = async () => {
+  const onUpload = async (arrangementId: string) => {
     let file;
     try {
       file = await pickDocument();
@@ -119,7 +117,7 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
     }
     if (!file) return;
     consent.mutate(
-      { action: "received", file },
+      { action: "received", arrangementId, file },
       {
         onSuccess: () => Alert.alert("Consent received", "The next one is due in a year. The file is also under Files."),
         onError: (e) => Alert.alert("Couldn't record consent", e.message),
@@ -127,9 +125,12 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
     );
   };
 
-  const onNotRenewed = () =>
-    confirmAction("Not renewed?", "This cancels the ongoing consent arrangement for this client.", "Cancel arrangement", () =>
-      consent.mutate({ action: "not_renewed" }, { onError: (e) => Alert.alert("Couldn't cancel the arrangement", e.message) }),
+  const onNotRenewed = (a: ConsentArrangement) =>
+    confirmAction("Not renewed?", `This cancels the "${a.name}" consent arrangement for this client.`, "Cancel arrangement", () =>
+      consent.mutate(
+        { action: "not_renewed", arrangementId: a.id },
+        { onError: (e) => Alert.alert("Couldn't cancel the arrangement", e.message) },
+      ),
     );
 
   const onSaveReview = () =>
@@ -156,81 +157,72 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
     );
 
   const busy = consent.isPending;
-  const uploading = busy && consent.variables?.action === "received";
+  const uploadingId = busy && consent.variables?.action === "received" ? consent.variables.arrangementId : null;
 
   return (
     <View style={{ gap: 14 }}>
       <Card icon={CalendarClock} iconBg="#F0FDFA" iconFg="#0F766E" title="Annual consent">
         <View style={{ gap: 12, paddingTop: 2 }}>
-          <Text style={text.meta}>When the next consent is due. It stays on the dashboard until it is received.</Text>
-          <View style={{ backgroundColor: tone.bg, borderRadius: 14, padding: 14, gap: 4 }}>
-            {active ? (
-              <>
-                <Text style={{ fontFamily: F.bold, fontSize: 17, color: tone.fg }}>{dueLabel(active.daysUntil)}</Text>
-                <Text style={[text.body, { color: tone.fg }]}>
-                  {`Due ${formatCalendarDate(active.nextDueOn)}. Upload the signed consent, or mark it as not renewed. The date can't be moved.`}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text style={{ fontFamily: F.bold, fontSize: 16, color: tone.fg }}>
-                  {arrangement?.status === "cancelled" ? "Arrangement cancelled" : "No annual consent"}
-                </Text>
-                <Text style={[text.body, { color: tone.fg }]}>Set up an ongoing arrangement and choose the next date consent is due.</Text>
-              </>
-            )}
-          </View>
+          <Text style={text.meta}>Each arrangement has its own name and due date. It stays on the dashboard until consent is received.</Text>
 
-          {active ? (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
-              <PillButton label="Not renewed" onPress={onNotRenewed} disabled={busy} />
-              <PillButton
-                label={uploading ? "Uploading…" : "Upload consent"}
-                icon={Upload}
-                filled
-                color={theme.base}
-                onPress={() => void onUpload()}
-                disabled={busy}
-              />
+          {arrangements.length === 0 && !setupOpen ? (
+            <View style={{ backgroundColor: "#F5F7FB", borderRadius: 14, padding: 14, gap: 4 }}>
+              <Text style={{ fontFamily: F.bold, fontSize: 16, color: "#5B6B8C" }}>No annual consent</Text>
+              <Text style={[text.body, { color: "#5B6B8C" }]}>Add a named arrangement and the date the next consent is due.</Text>
             </View>
-          ) : setupOpen ? (
+          ) : null}
+
+          {arrangements.map((a) => (
+            <ArrangementRow
+              key={a.id}
+              arrangement={a}
+              open={openId === a.id}
+              onToggle={() => setOpenId(openId === a.id ? null : a.id)}
+              busy={busy}
+              uploading={uploadingId === a.id}
+              onUpload={() => void onUpload(a.id)}
+              onNotRenewed={() => onNotRenewed(a)}
+            />
+          ))}
+
+          {setupOpen ? (
             <View style={{ gap: 10 }}>
+              <View style={{ gap: 6 }}>
+                <Text style={{ fontFamily: F.medium, fontSize: 13, color: "#3B4A68" }}>Name</Text>
+                <TextInput
+                  value={setupName}
+                  onChangeText={setSetupName}
+                  placeholder="e.g. Ongoing fee arrangement"
+                  placeholderTextColor="#A3AFC6"
+                  maxLength={80}
+                  editable={!busy}
+                  selectionColor={theme.base}
+                  style={{ borderWidth: 1, borderColor: "#DCE3EE", borderRadius: 12, paddingHorizontal: 12, paddingVertical: 11, fontFamily: F.regular, fontSize: 15, color: C.ink }}
+                />
+              </View>
               <DateField label="Next consent due" value={setupDate} onChange={setSetupDate} clearable={false} />
               <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
                 <PillButton label="Cancel" onPress={() => setSetupOpen(false)} disabled={busy} />
-                <PillButton label={busy ? "Saving…" : "Save"} filled color={theme.base} onPress={onSetup} disabled={!setupDate || busy} />
+                <PillButton
+                  label={busy ? "Saving…" : "Save"}
+                  filled
+                  color={theme.base}
+                  onPress={onSetup}
+                  disabled={!setupName.trim() || !setupDate || busy}
+                />
               </View>
             </View>
           ) : (
             <View style={{ alignItems: "flex-end" }}>
-              <PillButton label="Set up consent" filled color={theme.base} onPress={() => setSetupOpen(true)} />
+              <PillButton
+                label={arrangements.length === 0 ? "Set up consent" : "Add another"}
+                icon={Plus}
+                filled
+                color={theme.base}
+                onPress={() => setSetupOpen(true)}
+                disabled={busy}
+              />
             </View>
-          )}
-
-          <Text style={[text.label, { letterSpacing: 1, marginTop: 4 }]}>HISTORY</Text>
-          {events.length === 0 ? (
-            <Text style={text.meta}>Nothing recorded yet.</Text>
-          ) : (
-            events.map((e, i) => (
-              <View key={e.id} style={{ gap: 2, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.hairline }}>
-                <Text style={text.value}>{EVENT_LABEL[e.kind]}</Text>
-                <Text style={text.body}>{`Due ${formatCalendarDate(e.dueOn)}`}</Text>
-                {e.file ? (
-                  <Pressable
-                    accessibilityRole="link"
-                    accessibilityLabel={`Open ${e.file.fileName}`}
-                    onPress={() => void openUrl(e.file?.fileUrl, theme.base)}
-                    style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 2 }}
-                  >
-                    <FileText size={14} color={theme.text} strokeWidth={2} />
-                    <Text style={[text.body, { color: theme.text, flexShrink: 1 }]} numberOfLines={1}>
-                      {e.file.fileName}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                <Text style={text.meta}>{`${e.recordedBy?.name ?? "Unknown"} · ${formatDateTime(e.createdAt)}`}</Text>
-              </View>
-            ))
           )}
         </View>
       </Card>
@@ -363,6 +355,108 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
           </View>
         </View>
       </Card>
+    </View>
+  );
+}
+
+/** One arrangement: name + due status; tap to show its actions (when active) and history. */
+function ArrangementRow({
+  arrangement: a,
+  open,
+  onToggle,
+  busy,
+  uploading,
+  onUpload,
+  onNotRenewed,
+}: {
+  arrangement: ConsentArrangement;
+  open: boolean;
+  onToggle: () => void;
+  busy: boolean;
+  uploading: boolean;
+  onUpload: () => void;
+  onNotRenewed: () => void;
+}) {
+  const { theme } = useOrgTheme();
+  const active = a.status === "active";
+  const tone = !active
+    ? { bg: "#F5F7FB", fg: "#5B6B8C" }
+    : a.daysUntil < 0
+      ? { bg: "#FEF2F2", fg: "#B91C1C" }
+      : a.daysUntil <= 60
+        ? { bg: "#FFFBEB", fg: "#B45309" }
+        : { bg: "#F0FDFA", fg: "#0F766E" };
+  const Chevron = open ? ChevronDown : ChevronRight;
+  const events = a.events ?? [];
+
+  return (
+    <View style={{ borderWidth: 1, borderColor: C.hairline, borderRadius: 14, overflow: "hidden" }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        accessibilityLabel={`${a.name}, ${active ? dueLabel(a.daysUntil) : "not renewed"}`}
+        onPress={onToggle}
+        style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, backgroundColor: tone.bg }}
+      >
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: F.semibold, fontSize: 15, color: C.ink }} numberOfLines={1}>
+            {a.name}
+          </Text>
+          <Text style={[text.body, { color: tone.fg }]} numberOfLines={1}>
+            {active
+              ? `${dueLabel(a.daysUntil)} · Due ${formatCalendarDate(a.nextDueOn)}`
+              : `Not renewed · Last due ${formatCalendarDate(a.nextDueOn)}`}
+          </Text>
+        </View>
+        <Chevron size={18} color="#A3AFC6" strokeWidth={2.2} />
+      </Pressable>
+
+      {open ? (
+        <View style={{ gap: 10, padding: 12 }}>
+          {active ? (
+            <>
+              <Text style={text.meta}>Upload the signed consent, or mark it as not renewed. The date can&apos;t be moved.</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
+                <PillButton label="Not renewed" onPress={onNotRenewed} disabled={busy} />
+                <PillButton
+                  label={uploading ? "Uploading…" : "Upload consent"}
+                  icon={Upload}
+                  filled
+                  color={theme.base}
+                  onPress={onUpload}
+                  disabled={busy}
+                />
+              </View>
+            </>
+          ) : null}
+
+          <Text style={[text.label, { letterSpacing: 1, marginTop: 2 }]}>HISTORY</Text>
+          {events.length === 0 ? (
+            <Text style={text.meta}>Nothing recorded yet.</Text>
+          ) : (
+            events.map((e, i) => (
+              <View key={e.id} style={{ gap: 2, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.hairline }}>
+                <Text style={text.value}>{EVENT_LABEL[e.kind]}</Text>
+                <Text style={text.body}>{`Due ${formatCalendarDate(e.dueOn)}`}</Text>
+                {e.file ? (
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={`Open ${e.file.fileName}`}
+                    onPress={() => void openUrl(e.file?.fileUrl, theme.base)}
+                    style={{ flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 2 }}
+                  >
+                    <FileText size={14} color={theme.text} strokeWidth={2} />
+                    <Text style={[text.body, { color: theme.text, flexShrink: 1 }]} numberOfLines={1}>
+                      {e.file.fileName}
+                    </Text>
+                  </Pressable>
+                ) : null}
+                <Text style={text.meta}>{`${e.recordedBy?.name ?? "Unknown"} · ${formatDateTime(e.createdAt)}`}</Text>
+              </View>
+            ))
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }
