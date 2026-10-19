@@ -5,6 +5,34 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-10-19 — Pre-submit check: reviewer account verified, consent fix for CMS 2026-10-16
+
+**Reviewer account checked against production.** `reviewer@adviceninja.com.au` signs in (200) and has the adviser
+role. Its one org is "Sodium Organization (For Test Review)", so the app skips the picker. Data per tab:
+- 1 notice;
+- 1 client (no email or phone, no files, no consent);
+- 1 workflow;
+- **0 revenue rows**, so the Revenue tab shows but is empty.
+
+**The CMS had moved 35 commits past our sync** (`a3876ca` → `7659457`, 2026-10-16), and production runs it.
+`ref/cms` is now fast-forwarded. I checked every route the app calls:
+- **Breaking: annual consent.** A client now has any number of **named** arrangements. The GET returns
+  `arrangements[]` (each with its own `events`) instead of `arrangement` + `events`. `setup` needs `name` (≤ 80);
+  `received` and `not_renewed` need `arrangementId`. The old Ongoing client screen would have thrown on
+  `events.length` the moment a reviewer opened it. Rewrote the consent card:
+  - a list of arrangements (name, due status) that expand into Upload consent / Not renewed + history;
+  - "Set up consent" / "Add another" with a Name field + due date.
+- Not breaking:
+  - `my-revenue/*` take an optional `adviceId` for licensee scoping; without it they behave as before.
+  - Account groups are paged on the server now; the app already sent `page` / `pageSize`.
+  - Ongoing review gained a POST "complete" action (not used by the app yet).
+  - New routes we don't use: service packages, jobs, client-stages, business report, exports.
+  - Sign-in is unchanged (`expo()` still in `lib/auth.ts`).
+
+tsc ✅ lint ✅. Not tested on a device.
+
+---
+
 ## 2026-10-19 — Store prep: in-app privacy + support links, Android permissions, submission pack
 
 - **The website is live** (checked by fetching it): `/`, `/support` and `/privacy` (with `#delete-account`) all
