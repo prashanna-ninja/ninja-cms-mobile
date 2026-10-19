@@ -123,7 +123,7 @@ It makes the app look like one company's internal tool (risk R1).
 
 ```
 1. SIGNING IN
-Sign-in is email and password. Use the demo account in the Sign-In Information fields. After signing in, choose "[Demo organisation name]" if a list of organisations appears. The account belongs to a demo organisation with fictitious clients, workflows, notices and revenue, so every screen has data. It does not expire. No setup or sample files are needed.
+Sign-in is email and password. Use the demo account in the Sign-In Information fields. After signing in, the app opens the demo organisation directly. The account belongs to a demo organisation with fictitious clients, workflows, notices and revenue, so every screen has data. It does not expire. No setup or sample files are needed.
 
 2. WHAT THE APP IS AND WHO USES IT
 Ninja CMS is the mobile app for the Ninja CMS adviser portal, a commercial SaaS platform used by Australian financial services licensees and the independent advice practices that work with them. It is not an internal app for a single company. Each organisation provisions logins for its own advisers and staff, which is why there is no public sign-up, the same way any team product issues seats to its customers' staff. After sign-in the app shows the organisation's own colours and logo.
