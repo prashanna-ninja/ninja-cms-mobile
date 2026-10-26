@@ -5,6 +5,27 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-10-26 — Session wrap-up: CMS re-check, Expo patches, handover
+
+- **CMS moved again** (`7659457` → `3ef9e04`, 2026-10-2x). `ref/cms` is fast-forwarded. Nothing breaks the app:
+  - New: adviser **proposals** (`/api/portal/[adviceId]/proposals/*`, public proposal links), a portal search tweak,
+    assigning client records and workflows to admins, and Morningstar revenue emails.
+  - `/api/upload`: the limit went from 10 MB to **500 MB** and `contentLength` is optional, and `proposals/` is a
+    new storage prefix. The app still sends `uploads/…` keys and keeps its own 10 MB check (on purpose; see
+    HANDOVER §8 item 10).
+- **Expo patch updates** (`npx expo install --fix`): expo 57.0.31, expo-dev-client, expo-linking, expo-network,
+  expo-router, expo-sharing, expo-splash-screen. doctor 20/20, tsc ✅, lint ✅. Logged in docs/02 §6; dev clients
+  need a rebuild.
+- Earlier this session (2026-10-19), already logged below:
+  - App Store pack (docs/16), website brief (docs/site) and the live site;
+  - Settings Help & support + Privacy policy;
+  - Android permissions trimmed;
+  - reviewer account verified on production, demo revenue CSV;
+  - the consent fix (named arrangements).
+- HANDOVER: status, §1, new gotchas 18–19, §8 (App Store state, next candidates, device checks, rebuild note), §9.
+
+---
+
 ## 2026-10-19 — Pre-submit check: reviewer account verified, consent fix for CMS 2026-10-16
 
 **Reviewer account checked against production.** `reviewer@adviceninja.com.au` signs in (200) and has the adviser

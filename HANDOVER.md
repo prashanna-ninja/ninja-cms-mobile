@@ -7,9 +7,12 @@ and what to build next. Keep it current at the end of every step.
 > organisation's **colour and logo** (`Advice.colorTheme` / `Advice.logo`). Read
 > [docs/07-ORG-THEMING.md](docs/07-ORG-THEMING.md) before building any signed-in screen.
 
-> **Status (2026-10-19, CMS synced to `7659457`):** ✅ Login + org selection, portal home (Notices), **Clients** (list + full client record,
+> **Status (2026-10-26, CMS synced to `3ef9e04`):** ✅ Login + org selection, portal home (Notices), **Clients** (list + full client record,
 > add / edit / archive / delete, fact find edit + PDF), **Workflows** (list, board, add client, client on a board,
-> new workflow from templates), **Revenue** (My Revenue + Map Clients), Settings, per-org app icons (iOS + Android).
+> new workflow from templates), **Revenue** (My Revenue + Map Clients), Settings (+ Help & support, Privacy policy),
+> per-org app icons (iOS + Android).
+> 🚀 **App Store 1.0.0:** the submission pack is ready (docs/16), the website ninjacms.com.au is live, and the reviewer
+> account is verified on production. The user is building and submitting; check its review status first (§8 item 0).
 > ⚠️ Most features were verified with mocked CMS responses on web. See §8 for the device-test checklist.
 
 ## 1. What works today
@@ -34,7 +37,8 @@ and what to build next. Keep it current at the end of every step.
   tap → the client record (below). docs/12-CLIENTS.md.
 - **Client detail** (2026-10-07) — header card + 7 sections: Overview (contact, details, editable source, partner
   link/unlink, tags, workflows + add to workflow), Revenue (gated by 403), Fact Find (edit per section + Generate PDF → share sheet, web config ported), Files (upload /
-  open / rename / delete), File Notes (add / delete), Ongoing client (record consent, set review), Activity Log. **Add client, Edit,
+  open / rename / delete), File Notes (add / delete), Ongoing client (named consent arrangements: set up / upload /
+  not renewed + history; review + optional workflow card), Activity Log. **Add client, Edit,
   Archive / Restore, Delete** (staff: edit only). docs/12 §6.
 - **Workflows tab** (2026-10-08) — access-gated like Clients; list (yours + shared) → board as a **stage rail +
   swipeable stage pages** → Add client (existing / create new) → client on a board (move stage, assign, due date,
@@ -45,8 +49,8 @@ and what to build next. Keep it current at the end of every step.
   sheets, a month-grouped ledger; tap a transaction → map its account. **Map Clients:** progress, All / Mapped / Unmapped,
   account cards → map / change / unmap. docs/14-REVENUE.md.
 - **Settings** — org member card, organisation (switch), account (email, role, web profile/password), app
-  version/build, **sign out** (moved here from the header), **delete account** (confirm → pre-filled email
-  request to support, the CRM pattern).
+  version/build, **Help & support** + **Privacy policy** (ninjacms.com.au, in-app browser; Apple 5.1.1(i)),
+  **sign out**, **delete account** (confirm → pre-filled email to `support@ninjacms.com.au`, the CRM pattern).
 - **Notices on the portal home** — `GET /api/notices?adviceId=` + each notice's content; org-coloured cards
   (NEW badge, Brisbane dates, image/attachment counts), expand to read, filter chips + sort, pull to refresh.
   Content is rendered natively (rich text, images, documents, buttons, video/form links) by the reusable
@@ -59,7 +63,7 @@ and what to build next. Keep it current at the end of every step.
 - TanStack Query client with app-foreground refetch (`focusManager` ↔ `AppState`) and offline pause
   (`onlineManager` ↔ `expo-network`) — `src/lib/query-client.ts`, `src/providers/query-provider.tsx`.
 - Query-key factory `src/lib/query-keys.ts`; `cn()` in `src/lib/utils.ts`; `Screen` / `Container` shells.
-- Verified 2026-10-09: `npx tsc --noEmit` ✅, `npx expo lint` ✅, `npx expo-doctor` 20/20 ✅ (Expo 57.0.27).
+- Verified 2026-10-26: `npx tsc --noEmit` ✅, `npx expo lint` ✅, `npx expo-doctor` 20/20 ✅ (Expo 57.0.31).
   The user has run it on Android + iOS dev builds (login, icons, clients). Newer features still need a device pass (§8).
 
 ## 2. Prerequisites
@@ -146,16 +150,32 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 17. **Never `style={({ pressed }) => …}` on `Pressable`.** NativeWind drops function styles on native (the button
     renders unstyled or white, though web looks fine). Track pressed state with `onPressIn` / `onPressOut` instead, like `PillButton` and
     `HeaderAddButton` (`src/components/header-add-button.tsx`).
+18. **Production runs the newest CMS, and it moves fast** (35 commits in a week, Oct 2026). Before every store build, run
+    `git -C ref/cms fetch && git -C ref/cms diff --stat HEAD @{upstream} -- app/api lib/auth.ts` and check every route
+    the app calls. A missed change (named consent arrangements, 2026-10-16) would have crashed a screen in review.
+19. **The privacy policy, App Privacy labels and review notes must agree** (docs/16 top). The policy text lives in
+    `docs/site/PRIVACY-POLICY.md` = the live https://ninjacms.com.au/privacy. A new SDK or permission (analytics, push,
+    camera, location) changes all three, and the site brief bans cookies, analytics and forms so the policy stays true.
 
 ## 8. Loose ends & what to build next
 
-> ✅ `SUPPORT_EMAIL` is now **`support@ninjacms.com.au`** (2026-10-19; it was the CRM inbox). Earlier note: change it to the Ninja CMS / Advice
-> Ninja support inbox before the App Store submission.**
+> ✅ `SUPPORT_EMAIL` = **`support@ninjacms.com.au`** (since 2026-10-19), the same address as the live privacy policy.
 
-0. 🚧 **App review:** submission notes in docs/16. The website **ninjacms.com.au** (landing, support, privacy) is briefed
-   for a build agent in `docs/site/` (2026-10-19). ✅ Site live; Settings → Help & support +
-   Privacy policy ✅; Android permissions trimmed ✅. Next: seed the demo org + reviewer account, take screenshots,
-   then work through the docs/16 §8 checklist and submit.
+0. 🚀 **App Store review (1.0.0)**: everything is in **docs/16**: listing copy, review notes, App Privacy answers,
+   permissions, age rating, Play answers, checklist and risks.
+   - ✅ Website ninjacms.com.au live (`/`, `/support`, `/privacy#delete-account`).
+   - ✅ Settings links; Android permissions trimmed to INTERNET.
+   - ✅ Reviewer **`reviewer@adviceninja.com.au`** (adviser role; password with the user, never in the repo) signs in
+     on production. Org: "Sodium Organization (For Test Review)", opens directly.
+   - ⬜ **Demo data** (as of 2026-10-19 it had 1 client, 1 workflow, 1 notice, 0 revenue). Import
+     `docs/review/demo-revenue-reviewer.csv` (super admin → Manage Revenue → Import CSV; rows match the adviser
+     named "John Reviewer"), add the matching clients, and fill one client fully.
+   - ⬜ The user builds (`npm run release:ios`), tests on TestFlight as the reviewer, and submits. **Ask the user for the
+     review status.** If rejected:
+     - 5.1.1(v) deletion → docs/16 §9 R2;
+     - "Custom App / single company" → R1;
+     - 2.1 empty screens → demo data.
+   - ⬜ After approval: the website hero "Coming soon" → store badges (docs/site); Google Play submission (docs/16 §7).
 1. ✅ Foundation.
 2. ✅ Login + session guard (backend expo plugin ✅). ⚠️ Test a real sign-in on iOS + Android.
 3. ✅ Forgot password.
@@ -172,7 +192,13 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 9a. ✅ **CMS sync 2026-10-12** (ref/cms `a3876ca`): S3 → R2 storage, mapping by provider + account number, consent
    arrangement + review workflow, new fact find (9 sections). See the log. ⬜ Not built yet (new on the web):
    **personal details editor** on Overview (`client.personalProfile`), **service packages** (per client, in Ongoing).
-10. ⬜ **Next:** ask the user. Candidates: the Dashboard (quick links, events), or more Workflows editing.
+10. ⬜ **Next:** ask the user. Candidates:
+    - the Dashboard (quick links, events) or more Workflows editing;
+    - from the CMS: **adviser proposals** (new, `api/portal/[adviceId]/proposals/*`, 2026-10-2x), **service
+      packages**, the **personal details editor**, **complete review** (`POST ongoing-review {action:"complete"}`),
+      the revenue business report / exports.
+    - Note: the CMS upload limit is now 500 MB. The app keeps **10 MB** on purpose (mobile data; the database fallback);
+      raise it only if the user asks.
 
 **Device-test checklist** (built + mock-tested, not yet confirmed on a phone):
 - Android per-org icon switches after leaving the app; launching via `expo run:android` still works.
@@ -182,12 +208,16 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 - Revenue: statement card with a pale and a dark org colour; date / licensee sheets; map / change / unmap an account
   (the custom date range opens a calendar sheet inside a sheet: check it on iOS).
 - Confirm alerts (archive / delete client, remove from workflow, discard fact-find changes): they don't render on web.
+- **Store prep (2026-10-19):** Settings → Help & support / Privacy policy open ninjacms.com.au; Delete account opens a
+  mail to support@ninjacms.com.au. Ongoing client: **named arrangements**: set up two, upload consent on one, mark
+  the other not renewed, expand the history.
 - **R2 (2026-10-12):** upload a client file and open it; open an older (S3) file; org logos still show. Ongoing client:
   set up consent → upload consent → not renewed; save a review with "add a card to a workflow". Fact find: edit income /
   entities (checkboxes) / insurance owner. Map Clients: map, change and unmap an account.
 
-**Rebuild needed?** The last native changes are listed in docs/02 §6. A dev build made before 2026-10-09 should be
-rebuilt once to pick up the Expo patch updates (`npx expo prebuild --clean && npx expo run:ios|android`).
+**Rebuild needed?** The last native changes are listed in docs/02 §6. A dev build made before **2026-10-26** should be
+rebuilt once: Android `blockedPermissions` (2026-10-19) + Expo patch updates (2026-10-26):
+`npx expo prebuild --clean && npx expo run:ios|android`. EAS store builds prebuild fresh, so they need nothing.
 
 ## 9. Where things live
 
@@ -223,7 +253,10 @@ rebuilt once to pick up the Expo patch updates (`npx expo prebuild --clean && np
 | `src/lib/app-icon.ts`, `src/hooks/use-org-app-icon.ts` | org → icon matching + switching |
 | `src/api/notices.api.ts`, `src/components/notices/*` | Notices section |
 | `src/components/content/*`, `src/schemas/grid-builder.schema.ts` | CMS content (grid-builder + rich text) renderer — reuse for articles |
-| `src/constants/env.ts` | `API_BASE_URL`, `APP_SCHEME` |
+| `src/constants/env.ts` | `API_BASE_URL`, `APP_SCHEME`, `SUPPORT_EMAIL`, `WEBSITE_URL` / `PRIVACY_POLICY_URL` / `SUPPORT_URL` |
+| `docs/16-APP-STORE-REVIEW.md`, `docs/15-PRIVACY-POLICY.md` | store submission pack; why the policy says what it says |
+| `docs/site/` | brief + copy + policy text + assets for the ninjacms.com.au website (built elsewhere by an agent) |
+| `docs/review/demo-revenue-reviewer.csv` | fictitious revenue rows for the App Review account |
 | `src/global.css`, `tailwind.config.js` | Design tokens |
 | `docs/` | All project docs |
 | `ref/cms` | CMS web + backend (reference) |
