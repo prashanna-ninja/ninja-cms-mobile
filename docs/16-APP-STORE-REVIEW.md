@@ -158,6 +158,9 @@ Protected third-party material: none. Fonts are SIL OFL, icons lucide (ISC), oth
 8. ACCOUNT DELETION
 Available at Settings > Delete account. Tapping it shows a confirmation, then opens a pre-filled email to our support team (support@ninjacms.com.au). Sending it submits a deletion request for the signed-in account and its personal data. We action it and confirm by email. The same steps are in our privacy policy: https://ninjacms.com.au/privacy#delete-account
 It is a request rather than an immediate in-app action for a specific reason. Users cannot create their own accounts: every login is provisioned by the user's organisation. The client records, fact finds, documents and notes in the app belong to that organisation, which holds them as its business records and may be legally required to keep them. A staff member deleting their own login cannot decide on their own what happens to those records. Processing the request lets us delete that person's account data while the organisation's records stay with the organisation that owns them.
+
+9. SCREEN RECORDING
+A screen recording of the app is attached to this submission. It was recorded on a physical iPhone 11 Pro Max running iOS 26.6.2, signed in with the demo account above. It shows sign-in, each of the five tabs, Settings, and the Delete account flow up to the pre-filled email (the email is not sent).
 ```
 
 ⚠️ **Section 8 must stay exactly this honest.** The user must send the email, and there's no time promise. This
