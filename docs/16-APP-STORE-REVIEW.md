@@ -239,7 +239,7 @@ sensitive-permission declarations in Play Console.
 | Privacy policy | `https://ninjacms.com.au/privacy` |
 | **App access** | "All or some functionality is restricted" → add the demo credentials: username, password, and "Choose [Demo organisation] after signing in". |
 | Ads | **No ads** |
-| Content rating (IARC) | Category **Utility, productivity, communication or other**. All content questions **No**, user interaction / sharing **No** → **Everyone / PEGI 3**. |
+| Content rating (IARC) | Category **All other app types**. Downloaded content **No**. **User content sharing: Yes**: colleagues in the same organisation see each other's workflow comments, file notes and uploaded files (text and images), so No would be inaccurate. It only adds a "Users Interact" notice. Online content **No**: the app shows the organisation's own business records and notices, not a content catalogue. Age-restricted products, location sharing, digital purchases, cash rewards / NFTs, web browser or search engine, news or educational: all **No** → **Everyone / PEGI 3** (+ "Users Interact"). |
 | Target audience | **18 and over** only. The app is not designed for children. |
 | News app | No |
 | Government app | No |
