@@ -5,6 +5,19 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-11-30 — Revenue still hidden: the org has no licensee (data, not code)
+
+- The `adviceId` fix was right but not enough for some orgs. A **read-only** query of the dev CMS database showed the
+  user-facing conditions per user × org: every adviser had revenue visibility on and every org had the Revenue switch
+  on, but **"Microsoft" and "Advice Ninjaa" have no licensee entity**. `resolveMyRevenueAccess` returns
+  `no-licensee-entity` → 403 → tab hidden; the web hides its My Revenue tile for the same orgs. Before the CMS change
+  no `adviceId` was sent, so the app skipped that check and showed everything.
+- Fix: set the org's Licensee on the web (Manage Advice → edit org). Orgs with a licensee (Cobalt, Beryllium, CLS)
+  work. Documented in docs/14 §2 and docs/16 R4 (the reviewer's demo org needs a licensee that matches its rows).
+- The reviewer account isn't in the dev database, so production has to be checked separately.
+
+---
+
 ## 2026-11-30 — CMS sweep `3ef9e04` → `9cd0ba9` (146 commits): every route the app calls
 
 Checked each `/api/*` route the app uses (`git diff 3ef9e04 HEAD`). Only Revenue was broken (entry below). The rest:

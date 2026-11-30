@@ -301,5 +301,5 @@ sensitive-permission declarations in Play Console.
 | R1 | **Looks single-company (3.2 / 4.2 → "Custom App")**, because the API is on `cobaltlicenseesolutions.com.au`. | The listing, notes and site name no customer. If Apple still asks, answer like the CRM did (licensed to several independent organisations). If they insist, **Unlisted** distribution is an acceptable fallback. A neutral API host (`api.ninjacms.com.au`) would remove the tell. |
 | R2 | **Deletion is by email** (5.1.1(v) says apps "should not require… send an email"). | The CRM passed with this exact justification. If rejected: a signed-in `DELETE /api/me/account` on the CMS → the app calls it, then signs out. Update §3 section 8 and the policy §9 together. |
 | R3 | **TFNs** | Policy §5 covers them. Never show one in screenshots. |
-| R4 | **Empty or hidden tabs** for the reviewer | Demo org + adviser role (§8). |
+| R4 | **Empty or hidden tabs** for the reviewer | Demo org + adviser role (§8). Since CMS Nov 2026 the Revenue tab also needs the demo org to have a **licensee entity** that matches the imported demo rows, plus the reviewer's own revenue visibility on (docs/14 §2). |
 | R5 | **Drift** between the policy, labels and notes | One owner. Change all three together. |

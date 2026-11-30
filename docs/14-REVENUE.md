@@ -32,6 +32,12 @@ reuses); 403 → the Revenue tab is hidden (`href: null`), same as Clients and W
 ⚠️ **2026-11-30 bug:** the app didn't send `adviceId`, so after the CMS change every call was 403 and the tab vanished
 even with visibility on. Fixed by passing the active org's id to every revenue hook.
 
+⚠️ **Still hidden after that fix? Check the org's licensee.** A read-only check of the dev database (2026-11-30) found
+orgs with **no licensee entity** ("Microsoft", "Advice Ninjaa"). The server refuses them (`no-licensee-entity` → 403),
+and the web hides the My Revenue tile for them too. Before the CMS change the app sent no `adviceId`, so the check was
+skipped and it showed all the adviser's revenue. Fix = data, not code: super admin → Manage Advice → edit the org →
+set its Licensee. Only revenue rows of **that** licensee show, so it must match the imported rows' licensee.
+
 ## 3. API (all under `/api/my-revenue`, scoped by the server to the caller; every call carries `adviceId`)
 
 | Use | Endpoint |
