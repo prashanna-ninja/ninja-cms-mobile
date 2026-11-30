@@ -5,6 +5,29 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-11-30 — CMS sweep `3ef9e04` → `9cd0ba9` (146 commits): every route the app calls
+
+Checked each `/api/*` route the app uses (`git diff 3ef9e04 HEAD`). Only Revenue was broken (entry below). The rest:
+- **Compatible, no change:** sign-in (`lib/auth.ts`, better-auth still 1.6.11), `/api/advice/my`, notices (list +
+  detail), `/api/upload`, `/api/files/*`, client detail sub-routes (fact find, files, notes, tags, partner, activity,
+  workflows, ongoing review), client revenue (response fields unchanged; amounts are now **inc GST**), workflow
+  routes (staff can now edit due dates; `canEditDueDates` is always true).
+- **New per-org feature switches** (`Advice.clientRecordsEnabled`, `workflowsEnabled`, `revenueVisibilityEnabled`,
+  default on): off → 403, which the app already treats as "hide the tab".
+- **Client list** is 20 per page (was 50); the app pages on `total`, so nothing breaks. **Add client** can return
+  **409** "X is already a client with the same email or phone" → shown as the form's server error.
+- **Files and notes** now include the linked partner's (the web shows both on each record). Fine as is.
+- **Fixed in the app:**
+  - consent event kind `not_required` had no label (blank row). Added "Consent not required", plus a fallback for
+    unknown kinds; "Not renewed" → "Not received" to match the web.
+  - new role **`audit`** (back office) added to the `Role` type + label; `canAccessPortal` says no → "use the web".
+- **Not built (new on the web):** consent fee per arrangement + "not required" action, file tags, client ownership,
+  assigning a client to another adviser, staff adviser picker on My Revenue, insurance needs, client import/export,
+  notice SMS.
+- tsc ✅ lint ✅.
+
+---
+
 ## 2026-11-30 — Fix: Revenue tab hidden (CMS now requires `adviceId` on /api/my-revenue)
 
 - **Symptom:** the Revenue tab disappeared even for advisers with revenue visibility on.

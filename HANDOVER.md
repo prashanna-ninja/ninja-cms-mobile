@@ -7,7 +7,7 @@ and what to build next. Keep it current at the end of every step.
 > organisation's **colour and logo** (`Advice.colorTheme` / `Advice.logo`). Read
 > [docs/07-ORG-THEMING.md](docs/07-ORG-THEMING.md) before building any signed-in screen.
 
-> **Status (2026-10-26, CMS synced to `3ef9e04`):** ✅ Login + org selection, portal home (Notices), **Clients** (list + full client record,
+> **Status (2026-11-30, CMS synced to `9cd0ba9`):** ✅ Login + org selection, portal home (Notices), **Clients** (list + full client record,
 > add / edit / archive / delete, fact find edit + PDF), **Workflows** (list, board, add client, client on a board,
 > new workflow from templates), **Revenue** (My Revenue + Map Clients), Settings (+ Help & support, Privacy policy),
 > per-org app icons (iOS + Android).
@@ -161,9 +161,9 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 
 > ✅ `SUPPORT_EMAIL` = **`support@ninjacms.com.au`** (since 2026-10-19), the same address as the live privacy policy.
 
-00. ⚠️ **2026-11-30: Revenue tab fix** (CMS now requires `adviceId` on `/api/my-revenue/*`; see the log). Needs a
-   device check + a new build. `ref/cms` is at `9cd0ba9`: the **full route sweep (gotcha 18) is still to do** before
-   the next store build; other tabs may be hit by the new per-org feature flags too.
+00. ⚠️ **2026-11-30: CMS synced to `9cd0ba9`** (146 commits). Revenue tab fixed (CMS now requires `adviceId` on
+   `/api/my-revenue/*`); full route sweep done, small consent/role fixes (see the log). Needs a device check + a new
+   store build. New on the web, not in the app: consent fees + "not required", file tags, client ownership.
 0. 🚀 **App Store review (1.0.0)**: everything is in **docs/16**: listing copy, review notes, App Privacy answers,
    permissions, age rating, Play answers, checklist and risks.
    - ✅ Website ninjacms.com.au live (`/`, `/support`, `/privacy#delete-account`).

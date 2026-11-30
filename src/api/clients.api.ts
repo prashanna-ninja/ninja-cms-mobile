@@ -10,7 +10,7 @@ import {
 
 /**
  * GET /api/portal/[adviceId]/client-records — the acting adviser's clients in this
- * org, 50 per page, newest first (archived view: most recently archived first).
+ * org, 20 per page (CMS Nov 2026; was 50), newest first (archived view: most recently archived first).
  * The server decides access (getPortalClientRecordsAccess, lib/clients/access.ts):
  * adviser `clientRecordsEnabled`, staff need their own flag + a managing adviser,
  * admin/orgadmin preview → 403 with a message otherwise.

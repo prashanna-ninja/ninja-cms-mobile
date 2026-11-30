@@ -79,7 +79,7 @@ export function NoOrganisations() {
   );
 }
 
-/** editor / user roles — back office only on the web (CMS lib/staff.ts canAccessPortal). */
+/** editor / user / audit roles — back office only on the web (CMS lib/staff.ts canAccessPortal). */
 export function NotAPortalUser() {
   return (
     <GateMessage

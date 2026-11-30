@@ -16,6 +16,7 @@ export type Role =
   | "onboarding"
   | "staff"
   | "editor"
+  | "audit"
   | "user";
 
 /** What `GET /api/auth/get-session` gives us about the user (admin plugin adds role/banned). */

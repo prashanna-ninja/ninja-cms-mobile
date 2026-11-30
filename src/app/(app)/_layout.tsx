@@ -20,7 +20,7 @@ const sameOrg = (a: OrgSummary | null, b: OrgSummary) =>
  * Signed-IN area = the adviser portal. Before any portal screen, an organisation
  * must be active (web: /portal → /portal/[adviceId]). This layout is that gate:
  *
- *   not a portal role  → "use the web"            (editor / user)
+ *   not a portal role  → "use the web"            (editor / user / audit)
  *   GET /api/advice/my → 0 orgs → "No organisations assigned"
  *                      → 1 org  → selected automatically, straight in
  *                      → many   → remembered org if still valid, else the picker

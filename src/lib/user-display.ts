@@ -9,6 +9,7 @@ const ROLE_LABELS: Record<Role, string> = {
   onboarding: "Onboarding",
   staff: "Staff",
   editor: "Editor",
+  audit: "Audit",
   user: "User",
 };
 

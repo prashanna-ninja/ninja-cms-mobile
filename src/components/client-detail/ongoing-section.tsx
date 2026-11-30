@@ -28,7 +28,13 @@ function minusDays(ymd: string, days: number) {
 type Interval = "six_months" | "twelve_months";
 type Lead = 30 | 60 | 90;
 
-const EVENT_LABEL = { setup: "Arrangement set up", received: "Consent received", not_renewed: "Not renewed" } as const;
+// Same labels as the web (ClientAnnualConsentTab): "not renewed" is shown as "Not received" since Nov 2026.
+const EVENT_LABEL = {
+  setup: "Arrangement set up",
+  received: "Consent received",
+  not_renewed: "Not received",
+  not_required: "Consent not required",
+} as const;
 
 /** Alert.alert has no buttons on web — confirm() there. */
 function confirmAction(title: string, message: string, action: string, go: () => void) {
@@ -46,7 +52,7 @@ function confirmAction(title: string, message: string, action: string, go: () =>
  * Ongoing client — web ClientAnnualConsentTab:
  * - **Annual consent** (CMS since 2026-10-16): any number of **named** arrangements, each with its own due date.
  *   Set one up (name + next due date); then upload the signed consent (saved as a client file, the due date moves
- *   on a year) or mark it not renewed (cancels it). The date can't be moved. Tap an arrangement for its actions
+ *   on a year) or mark it not received (cancels it). The date can't be moved. Tap an arrangement for its actions
  *   and history (newest first).
  * - **Review**: how often, next review, when it shows on the dashboard, and optionally a card added to a
  *   workflow stage that many days before.
@@ -126,7 +132,7 @@ export function OngoingSection({ adviceId, clientId }: { adviceId: string; clien
   };
 
   const onNotRenewed = (a: ConsentArrangement) =>
-    confirmAction("Not renewed?", `This cancels the "${a.name}" consent arrangement for this client.`, "Cancel arrangement", () =>
+    confirmAction("Mark as not received?", `This cancels the "${a.name}" consent arrangement for this client.`, "Cancel arrangement", () =>
       consent.mutate(
         { action: "not_renewed", arrangementId: a.id },
         { onError: (e) => Alert.alert("Couldn't cancel the arrangement", e.message) },
@@ -394,7 +400,7 @@ function ArrangementRow({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        accessibilityLabel={`${a.name}, ${active ? dueLabel(a.daysUntil) : "not renewed"}`}
+        accessibilityLabel={`${a.name}, ${active ? dueLabel(a.daysUntil) : "not received"}`}
         onPress={onToggle}
         style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 12, backgroundColor: tone.bg }}
       >
@@ -405,7 +411,7 @@ function ArrangementRow({
           <Text style={[text.body, { color: tone.fg }]} numberOfLines={1}>
             {active
               ? `${dueLabel(a.daysUntil)} · Due ${formatCalendarDate(a.nextDueOn)}`
-              : `Not renewed · Last due ${formatCalendarDate(a.nextDueOn)}`}
+              : `Not received · Last due ${formatCalendarDate(a.nextDueOn)}`}
           </Text>
         </View>
         <Chevron size={18} color="#A3AFC6" strokeWidth={2.2} />
@@ -415,9 +421,9 @@ function ArrangementRow({
         <View style={{ gap: 10, padding: 12 }}>
           {active ? (
             <>
-              <Text style={text.meta}>Upload the signed consent, or mark it as not renewed. The date can&apos;t be moved.</Text>
+              <Text style={text.meta}>Upload the signed consent, or mark it as not received. The date can&apos;t be moved.</Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "flex-end" }}>
-                <PillButton label="Not renewed" onPress={onNotRenewed} disabled={busy} />
+                <PillButton label="Not received" onPress={onNotRenewed} disabled={busy} />
                 <PillButton
                   label={uploading ? "Uploading…" : "Upload consent"}
                   icon={Upload}
@@ -436,7 +442,7 @@ function ArrangementRow({
           ) : (
             events.map((e, i) => (
               <View key={e.id} style={{ gap: 2, paddingVertical: 8, borderTopWidth: i ? 1 : 0, borderTopColor: C.hairline }}>
-                <Text style={text.value}>{EVENT_LABEL[e.kind]}</Text>
+                <Text style={text.value}>{EVENT_LABEL[e.kind] ?? "Updated"}</Text>
                 <Text style={text.body}>{`Due ${formatCalendarDate(e.dueOn)}`}</Text>
                 {e.file ? (
                   <Pressable

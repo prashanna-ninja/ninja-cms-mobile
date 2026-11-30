@@ -114,7 +114,7 @@ export type ClientNote = {
 /** GET {base}/annual-consent — CMS lib/clients/annual-consent.ts listClientAnnualConsents + the route's `workflows`. */
 export type ConsentEvent = {
   id: string;
-  kind: "setup" | "received" | "not_renewed";
+  kind: "setup" | "received" | "not_renewed" | "not_required";
   dueOn: string;
   note: string | null;
   createdAt: string;
