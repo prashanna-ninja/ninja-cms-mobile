@@ -161,6 +161,9 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 
 > ✅ `SUPPORT_EMAIL` = **`support@ninjacms.com.au`** (since 2026-10-19), the same address as the live privacy policy.
 
+00. ⚠️ **2026-11-30: Revenue tab fix** (CMS now requires `adviceId` on `/api/my-revenue/*`; see the log). Needs a
+   device check + a new build. `ref/cms` is at `9cd0ba9`: the **full route sweep (gotcha 18) is still to do** before
+   the next store build; other tabs may be hit by the new per-org feature flags too.
 0. 🚀 **App Store review (1.0.0)**: everything is in **docs/16**: listing copy, review notes, App Privacy answers,
    permissions, age rating, Play answers, checklist and risks.
    - ✅ Website ninjacms.com.au live (`/`, `/support`, `/privacy#delete-account`).

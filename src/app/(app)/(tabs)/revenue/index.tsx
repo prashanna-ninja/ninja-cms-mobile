@@ -35,7 +35,7 @@ type Section = { key: string; title: string; data: RevenueTransaction[] };
  * The web's product filter isn't here: its options are server-rendered (no API). docs/14-REVENUE.md.
  */
 export default function MyRevenueScreen() {
-  const { theme } = useOrgTheme();
+  const { org, theme } = useOrgTheme();
   const queryClient = useQueryClient();
 
   const [searchInput, setSearchInput] = React.useState("");
@@ -55,9 +55,9 @@ export default function MyRevenueScreen() {
   const hideFlash = React.useCallback(() => setFlash(null), []);
   const [refreshing, setRefreshing] = React.useState(false);
 
-  const stats = useRevenueStats(filters);
-  const txs = useRevenueTransactions(filters);
-  const accounts = useRevenueAccounts("all", "");
+  const stats = useRevenueStats(org?.id, filters);
+  const txs = useRevenueTransactions(org?.id, filters);
+  const accounts = useRevenueAccounts(org?.id, "all", "");
   const unmapped = accounts.data?.pages[0]?.counts.unmapped ?? 0;
 
   const pages = txs.data?.pages;

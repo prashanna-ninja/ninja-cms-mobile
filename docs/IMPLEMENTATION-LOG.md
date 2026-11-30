@@ -5,6 +5,24 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-11-30 — Fix: Revenue tab hidden (CMS now requires `adviceId` on /api/my-revenue)
+
+- **Symptom:** the Revenue tab disappeared even for advisers with revenue visibility on.
+- **Cause:** CMS #135 / #159 (Nov 2026) made `resolveMyRevenueAccess` **require `adviceId`** (and check the org's new
+  `revenueVisibilityEnabled` feature flag + licensee entity). The app never sent `adviceId` (it was optional before),
+  so every `/api/my-revenue/*` call returned 403 and `useRevenueAccess()` hid the tab.
+- **Fix (app only, no CMS change needed):** every revenue hook takes the active org's id and sends `?adviceId=` (in
+  the body for `bulk-assign-client`); query keys now include the adviceId (the data is org-scoped now).
+  `src/api/revenue.api.ts`, `src/lib/query-keys.ts`, the tabs layout, My Revenue, Map Clients, MapAccountSheet.
+- If the tab is still hidden for someone: the org's Revenue switch (`Advice.revenueVisibilityEnabled`), the org's
+  licensee entity, and the adviser's own visibility flag must all be on (docs/14 §2).
+- Follow-ups: the server ignores `entity`, so the licensee chip is dead (remove it); staff can pick an adviser with
+  `?adviser=` (not built). `ref/cms` was already at `9cd0ba9` (146 commits past `3ef9e04`); only the revenue routes
+  were re-checked this time, the full gotcha-18 sweep of the other routes is still to do.
+- tsc ✅ lint ✅. Not tested on a device / against production yet.
+
+---
+
 ## 2026-10-26 — Session wrap-up: CMS re-check, Expo patches, handover
 
 - **CMS moved again** (`7659457` → `3ef9e04`, 2026-10-2x). `ref/cms` is fast-forwarded. Nothing breaks the app:

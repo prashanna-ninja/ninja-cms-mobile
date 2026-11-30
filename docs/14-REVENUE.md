@@ -15,15 +15,24 @@ imported from licensee statements, plus mapping each revenue account to one of t
 
 ## 2. Who can see it (access)
 
-`resolveMyRevenueAccess`: **superadmin / admin / orgadmin** → yes (their own id); **adviser** → only with
-`revenueVisibilityEnabled` (on the acting adviser); **everyone else (staff, …)** → **403**.
-The web nav shows "My Revenue" only for adviser-like users with the flag; admins can still open the URL.
+`resolveMyRevenueAccess(adviceId, adviser?)` (CMS `lib/revenue-visibility.ts`). Since CMS #135 / #159 (Nov 2026) it
+**requires `adviceId`**, and all of these must hold, or every route answers **403**:
+1. `adviceId` is sent (query string; in the **body** for `bulk-assign-client`);
+2. the org has Revenue switched on: `Advice.revenueVisibilityEnabled` (org feature flag, default on; CMS
+   `lib/advice-feature-access.ts`);
+3. the org has a **licensee entity** (`Advice.entity`), else 403 with reason `no-licensee-entity`;
+4. the role: **superadmin / admin / orgadmin** → yes (their own id); **adviser** → only with the user's
+   `revenueVisibilityEnabled` (on the acting adviser); **staff** → only for advisers they support in this org who
+   granted them access (`StaffRevenueAccess`), first one by default, `?adviser=` picks another (not built in the app).
 
-Mobile: `useRevenueAccess()` asks the server (the unfiltered `GET /api/my-revenue/stats`, which the screen then reuses);
-403 → the Revenue tab is hidden (`href: null`), same as Clients and Workflows. The data is **not org-scoped**: switching
-organisation shows the same revenue (as on the web). Keys carry no adviceId; sign-out clears the cache.
+Mobile: `useRevenueAccess(adviceId)` asks the server (the unfiltered `GET /api/my-revenue/stats`, which the screen then
+reuses); 403 → the Revenue tab is hidden (`href: null`), same as Clients and Workflows. The data is **org-scoped** now
+(the server filters by the org's licensee entity), so keys carry the adviceId. Sign-out clears the cache.
 
-## 3. API (all under `/api/my-revenue`, scoped by the server to the caller)
+⚠️ **2026-11-30 bug:** the app didn't send `adviceId`, so after the CMS change every call was 403 and the tab vanished
+even with visibility on. Fixed by passing the active org's id to every revenue hook.
+
+## 3. API (all under `/api/my-revenue`, scoped by the server to the caller; every call carries `adviceId`)
 
 | Use | Endpoint |
 |---|---|
@@ -31,9 +40,9 @@ organisation shows the same revenue (as on the web). Keys carry no adviceId; sig
 | Transactions | `GET /transactions?…&sortBy&page&pageSize` (≤ 100) → `{data, total, page, pageSize, totalPages, counts}` |
 | Accounts | `GET /account-groups?search&mapped=all\|mapped\|unmapped&page&pageSize` → `{data, total, …, counts}` (counts ignore the filters) |
 | Your clients | `GET /clients?search&pageSize` (≤ 50) → `{data: [{id, name, type, …}]}` |
-| Map / unmap | `POST /bulk-assign-client {productProvider, accountNumber, transactionId, clientId \| null}` → `{count}` |
+| Map / unmap | `POST /bulk-assign-client {adviceId, productProvider, accountNumber, transactionId, clientId \| null}` → `{count}` |
 
-- `search` matches **account name / number only** (`accountOnlySearch`). `entity` ∈ Cobalt, Beryllium, AIAFSL, CLS.
+- `search` matches **account name / number only** (`accountOnlySearch`). `entity` ∈ Cobalt, Beryllium, AIAFSL, CLS; the server **ignores** the `entity` param and uses the org's own licensee, so the app's licensee chip no longer changes anything (to remove).
   Dates are `YYYY-MM-DD` (gte / lte on `datePaid`). `sortBy`: `datePaid`, `-datePaid` (default), `netAmount`,
   `-netAmount`, `grossAmount`, …
 - Since CMS #122 (2026-10-08) an account is **product provider + account number** (case-insensitive; key

@@ -31,7 +31,7 @@ const AMBER = "#D97706";
  * `?mapped=unmapped` opens on that tab (the nudge on My Revenue). docs/14-REVENUE.md.
  */
 export default function MapClientsScreen() {
-  const { theme } = useOrgTheme();
+  const { org, theme } = useOrgTheme();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ mapped?: string }>();
   const [mapped, setMapped] = React.useState<MappedFilter>(params.mapped === "unmapped" || params.mapped === "mapped" ? params.mapped : "all");
@@ -42,7 +42,7 @@ export default function MapClientsScreen() {
   const hideFlash = React.useCallback(() => setFlash(null), []);
   const [refreshing, setRefreshing] = React.useState(false);
 
-  const q = useRevenueAccounts(mapped, search);
+  const q = useRevenueAccounts(org?.id, mapped, search);
   const pages = q.data?.pages;
   const rows = React.useMemo(() => pages?.flatMap((p) => p.data) ?? [], [pages]);
   const total = pages?.[0]?.total ?? 0;

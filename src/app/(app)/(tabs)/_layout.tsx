@@ -84,7 +84,7 @@ export default function TabsLayout() {
   // Workflows: Client Records + workflowsEnabled on the adviser (and staff user); 403 → hidden.
   const canSeeWorkflows = useWorkflowsAccess(org?.id) === true;
   // Revenue: admin/orgadmin, or an adviser with revenueVisibilityEnabled (web "My Revenue"); 403 → hidden.
-  const canSeeRevenue = useRevenueAccess() === true;
+  const canSeeRevenue = useRevenueAccess(org?.id) === true;
   const insets = useSafeAreaInsets();
 
   return (

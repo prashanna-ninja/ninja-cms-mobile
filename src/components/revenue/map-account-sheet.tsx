@@ -43,13 +43,13 @@ export function MapAccountSheet({
 }) {
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboard();
-  const { theme } = useOrgTheme();
+  const { org, theme } = useOrgTheme();
   const [search, setSearch] = React.useState("");
   const debounced = useDebouncedValue(search.trim(), 300);
   const [picked, setPicked] = React.useState<{ id: string; name: string } | null>(null);
 
-  const clients = useRevenueClients(debounced, true);
-  const map = useMapRevenueAccount();
+  const clients = useRevenueClients(org?.id, debounced, true);
+  const map = useMapRevenueAccount(org?.id);
   const current = account.client;
   const ids = { productProvider: account.productProvider, accountNumber: account.accountNumber, transactionId: account.transactionId };
   const single = !account.accountNumber;
