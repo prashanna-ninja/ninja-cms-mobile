@@ -5,6 +5,21 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — Revenue: "Gross · after GST", no transaction counts · App bar: the org's logo
+
+- **Revenue hero:** the CMS (#173/#174) now returns `grossAmount` / `netAmount` **incl GST** plus `amounts.total`
+  (gross, gross-ex, net, net-ex). The old "Net · after GST" tile was really after-split incl GST. Now: headline Gross
+  (incl GST, "Including GST" under it) and a **Gross · after GST** tile = `amounts.total["gross-ex"]`. Removed the Txns
+  tile, "N transactions in this view", and the count in the list label / footer (user request).
+- **App bar:** the active org's logo replaces the CMS NINJA wordmark (`OrgLogo surface="light"`): the logo sits on an
+  org-colour chip sized from the image's aspect ratio (logos are made for the web's coloured nav, so white logos stay
+  visible); no logo → org-colour monogram + org name; wordmark only before an org is chosen. The home-screen app icon
+  already follows the org (docs/08), so nothing changed there.
+- The rest of the CMS revenue changes (#171–#176: amount picker, fee-type overrides, adviser period filter) are still
+  to sweep (gotcha 18).
+
+---
+
 ## 2026-12-03 — expo-clipboard: Copy on every ID check link (⚠️ native → rebuild)
 
 - Added **expo-clipboard** (`npx expo install`, ~57.0.2). `ShareableLink` is now URL box + **Copy · Share · Open**

@@ -42,8 +42,9 @@ URLs: `/` (Dashboard), `/clients`, `/clients/id-checks`, `/workflows`, `/revenue
   `TabButton` uses `paddingVertical: 2`. The button holds a fixed 28pt icon box, and the default 5pt padding left
   the label ~7–9pt tall with `overflow: hidden`, which clipped Bricolage's descenders (the "g" in Settings).
   Measured in the DOM, not guessed. `tabBarItemStyle` padding goes on the outer wrapper and doesn't help.
-- `headerShown: false`; every tab renders **`<AppHeader />`** (`components/app-header.tsx`): the org-tinted
-  CMS NINJA wordmark plus the user's **initials avatar → Settings** (sign out moved to Settings, 2026-10-05).
+- `headerShown: false`; every tab renders **`<AppHeader />`** (`components/app-header.tsx`): the **active org's logo**
+  (on an org-colour chip; monogram + name when there's no logo; the CMS NINJA wordmark before an org is picked —
+  2026-12-03) plus the user's **initials avatar → Settings** (sign out moved to Settings, 2026-10-05).
 
 ## 3. Placeholders
 

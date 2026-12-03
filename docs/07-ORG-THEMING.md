@@ -31,7 +31,7 @@ Researched 2026-10-01 against the live CMS (`../cms`, HEAD `1271309`).
 |---|---|---|---|
 | **Ninja CMS brand** (fixed) | Splash, boot hold, sign-in, forgot password | Navy `#0B2D6F` / blue `#1A4DB3` (`components/login/auth-palette.ts`) | white CMS NINJA wordmark |
 | **No org yet** | org loading, org picker, "no organisations" | Ninja CMS blue `#1A4DB3` | CMS NINJA wordmark **tinted Ninja CMS blue** |
-| **Org brand** (variable) | Everything behind sign-in, once an org is active | `Advice.colorTheme` → theme engine | CMS NINJA wordmark **tinted the org colour** (`theme.logoTint`) in the app bar + the org's own logo (`<OrgLogo>`, initials fallback) on org-coloured banners |
+| **Org brand** (variable) | Everything behind sign-in, once an org is active | `Advice.colorTheme` → theme engine | The **org's own logo in the app bar** (since 2026-12-03: `<OrgLogo surface="light">` = the logo on an org-colour chip sized to the image, like the web's coloured nav; no logo → org-colour monogram + org name) + `<OrgLogo>` on org-coloured banners. The CMS NINJA wordmark remains only before an org is picked |
 
 **The CMS NINJA wordmark is recoloured, not swapped.** It's white-on-transparent, so `<NinjaCmsLogo color=…>`
 (`components/brand/ninja-cms-logo.tsx`) tints it with expo-image `tintColor`: no tint on the sign-in hero,

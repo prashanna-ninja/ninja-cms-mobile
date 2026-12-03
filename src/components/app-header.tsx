@@ -5,20 +5,22 @@ import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { NinjaCmsLogo } from "@/components/brand/ninja-cms-logo";
+import { OrgLogo } from "@/components/org-logo";
 import { initials } from "@/lib/user-display";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import { useSession } from "@/providers/session-provider";
 
 /**
- * The signed-in app bar, shared by every tab: the Ninja CMS wordmark in the
- * ORG's colour (`theme.logoTint`, Ninja CMS blue when the org has none) and the
- * user's initials, which open Settings (sign out lives there now).
+ * The signed-in app bar, shared by every tab: the **active org's logo** (`Advice.logo`, left-aligned, 32pt
+ * high; no logo → an org-colour monogram + the org name — 2026-12-03, was the Ninja CMS wordmark) and the
+ * user's initials, which open Settings (sign out lives there now). Before an org is picked it falls back to
+ * the Ninja CMS wordmark.
  * Owns the top safe-area inset and the dark status bar.
  */
 export function AppHeader() {
   const insets = useSafeAreaInsets();
   const { data: session } = useSession();
-  const { theme } = useOrgTheme();
+  const { org, theme } = useOrgTheme();
   const [pressed, setPressed] = React.useState(false);
 
   return (
@@ -27,7 +29,7 @@ export function AppHeader() {
       style={{ paddingTop: insets.top + 10 }}
     >
       <StatusBar style="dark" />
-      <NinjaCmsLogo width={88} color={theme.logoTint} />
+      {org ? <OrgLogo height={36} maxWidth={180} surface="light" /> : <NinjaCmsLogo width={88} color={theme.logoTint} />}
       {/* Plain style object (NativeWind drops Pressable function styles). */}
       <Pressable
         accessibilityRole="button"
