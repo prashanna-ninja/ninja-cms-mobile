@@ -74,8 +74,11 @@ src/types/revenue.types.ts
 ```
 
 **My Revenue**, from web to mobile:
-- 4 stat cards → **one org-coloured statement card** (`RevenueHero`): Gross as the headline (cents set smaller), the date
-  range beside the label, and Net · Txns · Clients as frosted tiles. Faint corner rings add texture. All colours come
+- 4 stat cards → **one org-coloured statement card** (`RevenueHero`): Gross **incl GST** as the headline (cents set
+  smaller, "Including GST" under it), the date range beside the label, and two frosted tiles: **Gross · after GST**
+  (`amounts.total["gross-ex"]`, CMS #173/#174; "—" on an older CMS) and **Clients**. 2026-12-03: the user asked to show
+  gross after GST instead of net, and to drop every transaction count (Txns tile, "N transactions in this view", the
+  list's "N TRANSACTIONS" label → "TRANSACTIONS", footer → "End of list"). Faint corner rings add texture. All colours come
   from `useOrgTheme()` (works for pale org colours too: `onBase` switches to ink).
 - An amber **"N accounts not mapped"** nudge (from `account-groups` counts) → Map Clients on the Unmapped tab.
 - Search (account) + chips → bottom sheets: **date paid** (All dates / This week / This month / This financial year /

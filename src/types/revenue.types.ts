@@ -43,6 +43,11 @@ export type RevenueStats = {
   upfrontCount: number;
   ongoingNet: string;
   ongoingCount: number;
+  /**
+   * Since CMS #173/#174: every total in each amount view. `grossAmount` / `netAmount` above are incl GST;
+   * "gross-ex" = gross with the GST taken off. Optional: older CMS builds don't send it.
+   */
+  amounts?: { total: Record<"gross" | "gross-ex" | "net" | "net-ex", string> };
 };
 
 /** Filters shared by the transactions list and the stats (web MyRevenueClient). */

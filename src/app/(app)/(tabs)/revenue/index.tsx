@@ -188,9 +188,7 @@ export default function MyRevenueScreen() {
       </ScrollView>
 
       {pages ? (
-        <Text style={{ fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, color: "#7089B8", marginLeft: 4, marginTop: 2 }}>
-          {`${total} TRANSACTION${total === 1 ? "" : "S"}`}
-        </Text>
+        <Text style={{ fontFamily: F.semibold, fontSize: 12, letterSpacing: 1, color: "#7089B8", marginLeft: 4, marginTop: 2 }}>TRANSACTIONS</Text>
       ) : null}
     </View>
   );
@@ -278,7 +276,7 @@ export default function MyRevenueScreen() {
           txs.isFetchingNextPage ? (
             <ActivityIndicator color={theme.base} style={{ paddingVertical: 16 }} />
           ) : total > 25 && !txs.hasNextPage ? (
-            <Text style={{ textAlign: "center", fontFamily: F.regular, fontSize: 12.5, color: "#9AA6BF", paddingTop: 16 }}>{`All ${total} transactions shown`}</Text>
+            <Text style={{ textAlign: "center", fontFamily: F.regular, fontSize: 12.5, color: "#9AA6BF", paddingTop: 16 }}>End of list</Text>
           ) : null
         }
       />

@@ -3,7 +3,7 @@ import * as React from "react";
 import { Text, View } from "react-native";
 
 import { formatMoney } from "@/lib/format";
-import { FileText, Users, Wallet } from "@/lib/icons";
+import { Users, Wallet } from "@/lib/icons";
 import { mix } from "@/lib/org-theme";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import type { RevenueStats } from "@/types/revenue.types";
@@ -11,9 +11,9 @@ import type { RevenueStats } from "@/types/revenue.types";
 const F = { regular: "BricolageGrotesque_400Regular", medium: "BricolageGrotesque_500Medium", semibold: "BricolageGrotesque_600SemiBold", bold: "BricolageGrotesque_700Bold" };
 
 /**
- * The web's four stat cards (Gross · Net · Transactions · Clients) folded into one
- * org-coloured statement card: Gross as the headline figure, the other three as
- * frosted tiles underneath. Faint rings in the corner give it depth without a
+ * The web's stat cards folded into one org-coloured statement card: Gross (incl GST, the CMS default since
+ * #173) as the headline figure, then two frosted tiles — **Gross · after GST** (gross with the GST taken off,
+ * `amounts.total["gross-ex"]`) and Clients. No transaction counts (removed at the user's request, 2026-12-03). Faint rings in the corner give it depth without a
  * hard-coded colour — everything derives from the active org's theme.
  * `dim` while new figures for changed filters are loading.
  */
@@ -27,7 +27,7 @@ export function RevenueHero({ stats, rangeLabel, dim }: { stats: RevenueStats | 
   const ring = light ? "rgba(255,255,255,0.10)" : "rgba(13,27,62,0.06)";
 
   const [whole, cents] = splitMoney(stats ? formatMoney(stats.grossAmount) : "$—");
-  const count = stats?.transactionCount ?? 0;
+  const grossExGst = stats?.amounts?.total["gross-ex"];
 
   return (
     <View style={{ borderRadius: 24, backgroundColor: deep, shadowColor: deep, shadowOpacity: 0.28, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 }}>
@@ -58,14 +58,11 @@ export function RevenueHero({ stats, rangeLabel, dim }: { stats: RevenueStats | 
             <Text style={{ fontFamily: F.bold, fontSize: 40, letterSpacing: -1 }}>{whole}</Text>
             <Text style={{ fontFamily: F.semibold, fontSize: 22, color: soft }}>{cents}</Text>
           </Text>
-          <Text style={{ fontFamily: F.regular, fontSize: 13, color: soft }}>
-            {stats ? `${count} transaction${count === 1 ? "" : "s"} in this view` : "Loading…"}
-          </Text>
+          <Text style={{ fontFamily: F.regular, fontSize: 13, color: soft }}>{stats ? "Including GST" : "Loading…"}</Text>
         </View>
 
         <View style={{ flexDirection: "row", gap: 8, opacity: dim ? 0.55 : 1 }}>
-          <Tile bg={tile} icon={Wallet} label="Net" hint="after GST" value={stats ? formatMoney(stats.netAmount) : "—"} ink={ink} soft={soft} wide />
-          <Tile bg={tile} icon={FileText} label="Txns" value={stats ? String(count) : "—"} ink={ink} soft={soft} />
+          <Tile bg={tile} icon={Wallet} label="Gross" hint="after GST" value={grossExGst != null ? formatMoney(grossExGst) : "—"} ink={ink} soft={soft} wide />
           <Tile bg={tile} icon={Users} label="Clients" value={stats ? String(stats.clientCount ?? stats.accountCount) : "—"} ink={ink} soft={soft} />
         </View>
       </LinearGradient>
