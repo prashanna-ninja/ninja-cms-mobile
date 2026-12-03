@@ -1,1 +1,1 @@
-New: ID Verification (Clients > ID Verification, client ID Check, optional tab in Settings). Org logo in top bar. Revenue now incl GST with Gross after GST; transaction counts removed.
+New: ID Verification (Clients > ID Verification, client ID Check, optional tab in Settings). Org logo in top bar. Revenue now incl GST with Gross ex GST; transaction counts removed.

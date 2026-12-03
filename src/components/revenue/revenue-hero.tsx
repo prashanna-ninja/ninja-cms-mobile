@@ -12,7 +12,7 @@ const F = { regular: "BricolageGrotesque_400Regular", medium: "BricolageGrotesqu
 
 /**
  * The web's stat cards folded into one org-coloured statement card: Gross (incl GST, the CMS default since
- * #173) as the headline figure, then two frosted tiles — **Gross · after GST** (gross with the GST taken off,
+ * #173) as the headline figure, then two frosted tiles — **Gross · ex GST** (web "Gross (ex GST)",
  * `amounts.total["gross-ex"]`) and Clients. No transaction counts (removed at the user's request, 2026-12-03). Faint rings in the corner give it depth without a
  * hard-coded colour — everything derives from the active org's theme.
  * `dim` while new figures for changed filters are loading.
@@ -62,7 +62,7 @@ export function RevenueHero({ stats, rangeLabel, dim }: { stats: RevenueStats | 
         </View>
 
         <View style={{ flexDirection: "row", gap: 8, opacity: dim ? 0.55 : 1 }}>
-          <Tile bg={tile} icon={Wallet} label="Gross" hint="after GST" value={grossExGst != null ? formatMoney(grossExGst) : "—"} ink={ink} soft={soft} wide />
+          <Tile bg={tile} icon={Wallet} label="Gross" hint="ex GST" value={grossExGst != null ? formatMoney(grossExGst) : "—"} ink={ink} soft={soft} wide />
           <Tile bg={tile} icon={Users} label="Clients" value={stats ? String(stats.clientCount ?? stats.accountCount) : "—"} ink={ink} soft={soft} />
         </View>
       </LinearGradient>
