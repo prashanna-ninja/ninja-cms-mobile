@@ -6,7 +6,6 @@ import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native"
 import { useMyOrgs } from "@/api/advice.api";
 import { AppHeader } from "@/components/app-header";
 import { NoticesSection } from "@/components/notices/notices-section";
-import { OrgLogo } from "@/components/org-logo";
 import { ArrowLeftRight } from "@/lib/icons";
 import { qk } from "@/lib/query-keys";
 import { useOrgTheme } from "@/providers/org-theme-provider";
@@ -51,14 +50,13 @@ export default function DashboardScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.base} colors={[theme.base]} />
         }
       >
-        {/* Welcome banner — like the web portal nav: org colour, org logo. */}
+        {/* Welcome banner in the org colour. No logo here: the app bar above already shows it (2026-12-03). */}
         <LinearGradient
           colors={theme.gradient}
           start={{ x: 0.1, y: 0 }}
           end={{ x: 0.9, y: 1 }}
           style={{ borderRadius: 20, padding: 20, gap: 18 }}
         >
-          <OrgLogo height={40} maxWidth={180} />
           <View style={{ gap: 4 }}>
             <Text style={{ color: theme.onBase, fontFamily: "BricolageGrotesque_700Bold", fontSize: 26 }}>
               {`Welcome back, ${firstName}`}
