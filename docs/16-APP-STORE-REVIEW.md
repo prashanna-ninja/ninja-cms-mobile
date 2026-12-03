@@ -119,40 +119,49 @@ It makes the app look like one company's internal tool (risk R1).
 - **Attachment (recommended, as the CRM did):** a 1–2 minute screen recording on a real iPhone of sign-in →
   choose an organisation → each tab → Settings → Delete account (stop at the email screen, don't send it).
 
-**Notes** (paste as is, with the email filled in):
+**Notes** (paste as is; updated 2026-12-03 for ID Verification, org logo and revenue changes):
+
+> **Before submitting, choose one for the reviewer account** (production, "Sodium Organization (For Test Review)"):
+> - **Show ID Verification (recommended, it's a headline feature):** turn on the org's ID verification module and the
+>   reviewer's ID Verification switch in Manage Members, and send at least one demo ID check (to your own test
+>   details) so the screens have data. Keep note 4 as is.
+> - **Hide it:** leave both off. Then delete the "ID Verification" lines in notes 3 and 4 before pasting.
 
 ```
 1. SIGNING IN
 Sign-in is email and password. Use the demo account in the Sign-In Information fields. After signing in, the app opens the demo organisation directly. The account belongs to a demo organisation with fictitious clients, workflows, notices and revenue, so every screen has data. It does not expire. No setup or sample files are needed.
 
 2. WHAT THE APP IS AND WHO USES IT
-Ninja CMS is the mobile app for the Ninja CMS adviser portal, a commercial SaaS platform used by Australian financial services licensees and the independent advice practices that work with them. It is not an internal app for a single company. Each organisation provisions logins for its own advisers and staff, which is why there is no public sign-up, the same way any team product issues seats to its customers' staff. After sign-in the app shows the organisation's own colours and logo.
+Ninja CMS is the mobile app for the Ninja CMS adviser portal, a commercial SaaS platform used by Australian financial services licensees and the independent advice practices that work with them. It is not an internal app for a single company. Each organisation provisions logins for its own advisers and staff, which is why there is no public sign-up, the same way any team product issues seats to its customers' staff. After sign-in the app shows the organisation's own colours and logo (the logo in the top bar is the organisation's, not ours).
 
 3. MAIN FEATURES (five tabs)
 - Dashboard: the organisation's notices and announcements.
-- Clients: searchable client records. Tap a client for Overview, Fact find, Files, Workflows, Revenue, Ongoing client and Activity. "+" adds a client.
+- Clients: searchable client records. Tap a client for Overview, ID Check, Fact find, Files, Workflows, Revenue, Ongoing client and Activity. "Add client" adds a client.
 - Workflows: the practice's boards. Open one and swipe between stages; move a client to another stage.
-- Revenue: the adviser's revenue by month, and Map clients (matching revenue accounts to clients).
+- Revenue: the adviser's revenue (amounts include GST) by month, and Map clients (matching revenue accounts to clients).
 - Settings: account, switch organisation, help and support, privacy policy, sign out, delete account.
+ID Verification: from Clients > "ID Verification", an adviser sends their client a secure link to verify their identity and follows its progress (sent, opened, verified) and results. The client completes the check on a web page in their own browser, never in this app. An optional sixth tab, "ID Check", can be turned on in Settings > Features > ID Check tab; it is off by default. Please use "Create a personal link" rather than "Send by SMS" when trying it, so no text message goes to a real phone number.
 
 4. EXTERNAL SERVICES
-The app talks only to our own API (the Ninja CMS backend at login.cobaltlicenseesolutions.com.au, operated by Advice Ninja Pty Ltd) and embeds no third-party SDKs: no analytics, crash reporting, advertising or tracking.
+The app talks only to our own API (the Ninja CMS backend at login.cobaltlicenseesolutions.com.au, operated by Advice Ninja Pty Ltd) and embeds no third-party SDKs: no analytics, crash reporting, advertising or tracking. Our backend uses these providers:
 - Vercel: hosts the API.
 - Neon: managed PostgreSQL database.
 - Cloudflare R2 and Amazon S3: storage for uploaded documents and images.
 - Resend: account emails (invitations, password resets).
+- Entrust Identity Verification (formerly Onfido): performs the ID checks advisers request for their clients. The client's ID document and selfie go straight from the client's browser to Entrust, not through this app.
+- Crazytel: sends the ID check text message when the adviser chooses SMS.
 - Better Auth: open-source sign-in library inside our API; no data leaves us.
 - Expo (EAS): build tooling only, not used at runtime.
-No payment processors, AI services or data providers.
+No payment processors, AI services or advertising providers.
 
 5. PERMISSIONS
-The app requests no device permissions: no camera, photos, contacts, location, microphone, notifications or tracking. Files are uploaded only through the system document picker, which gives the app the single file the user chooses.
+The app requests no device permissions: no camera, photos, contacts, location, microphone, notifications or tracking. Files are uploaded only through the system document picker, which gives the app the single file the user chooses. Copying a link only writes to the clipboard; the app never reads it.
 
 6. REGIONAL DIFFERENCES
 The app works the same in every region, in English (Australian), with Australian dollars, phone formats and dd/mm/yyyy dates.
 
 7. REGULATED INDUSTRY AND PROTECTED MATERIAL
-No. Ninja CMS is business software sold to financial services organisations. No financial advice is given, no product offered, no transaction executed and no money held or moved. Every user is staff of a subscribing organisation; there are no consumer users. Regulated activity happens outside the app, under our customers' own licences.
+No. Ninja CMS is business software sold to financial services organisations. No financial advice is given, no product offered, no transaction executed and no money held or moved. Every user is staff of a subscribing organisation; there are no consumer users. Regulated activity happens outside the app, under our customers' own licences. ID Verification helps advisers meet their own client identification obligations; the check itself is performed by Entrust, and the app only requests it and shows the result.
 Protected third-party material: none. Fonts are SIL OFL, icons lucide (ISC), other libraries MIT or Apache-2.0. All other content is our own interface or content entered by our customers, who own it.
 
 8. ACCOUNT DELETION
@@ -160,8 +169,16 @@ Available at Settings > Delete account. Tapping it shows a confirmation, then op
 It is a request rather than an immediate in-app action for a specific reason. Users cannot create their own accounts: every login is provisioned by the user's organisation. The client records, fact finds, documents and notes in the app belong to that organisation, which holds them as its business records and may be legally required to keep them. A staff member deleting their own login cannot decide on their own what happens to those records. Processing the request lets us delete that person's account data while the organisation's records stay with the organisation that owns them.
 
 9. SCREEN RECORDING
-A screen recording of the app is attached to this submission. It was recorded on a physical iPhone 11 Pro Max running iOS 26.6.2, signed in with the demo account above. It shows sign-in, each of the five tabs, Settings, and the Delete account flow up to the pre-filled email (the email is not sent).
+A screen recording of the app is attached to this submission. It was recorded on a physical [iPhone model] running iOS [version], signed in with the demo account above. It shows sign-in, each tab, a client's ID Check, the ID Verification page, Settings, and the Delete account flow up to the pre-filled email (the email is not sent).
 ```
+
+**Also before submitting:**
+- Re-record the screen recording on this build (the old one shows the Ninja CMS logo and no ID Verification) and
+  fill in the device and iOS version in note 9.
+- **Privacy policy:** add ID verification to the website policy (what's sent to Entrust, the SMS through Crazytel).
+  The App Privacy labels don't change: the app collects nothing new from its user, and the client details it handles
+  are the organisation's records, as with client records.
+- **Revenue demo data:** the reviewer org needs a licensee that matches its imported rows (R4), or Revenue is hidden.
 
 ⚠️ **Section 8 must stay exactly this honest.** The user must send the email, and there's no time promise. This
 is the wording that got the CRM approved.
