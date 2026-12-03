@@ -54,7 +54,11 @@ before sending.
 
 ## 4. Mobile (`clients/[id].tsx` → `components/client-detail/id-check-section.tsx`)
 
-- **Pill:** "ID Check" (shield, sky tint) right after Overview, only when the probe allows it.
+- **Pill:** "ID Check" (shield, sky tint) right after Overview. Shown only when **both** hold: the probe allows it
+  (CMS access) **and** the adviser has turned it on in **Settings → Features → ID Check** (2026-12-03, at the user's
+  request). The switch is **off by default**, saved on the device per user (`lib/preferences.ts`, SecureStore key
+  `<scheme>_pref_idCheck_<userId>`, not synced to the CMS), and the Features group only appears when the CMS allows ID
+  checks. Flipping it updates open screens straight away.
 - **No email on the record** → "Add an email first" + **Edit client**.
 - **No ID check yet** → start card + **Request ID check**.
 - **Has one** → **status card** (status in colour: Verified emerald / In progress org tint / Not verified red / Pending

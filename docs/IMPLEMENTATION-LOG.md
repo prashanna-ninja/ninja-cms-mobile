@@ -5,6 +5,17 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — Settings → Features → ID Check switch (default off)
+
+- The user asked for the ID Check pill to be toggled by the adviser in the app's Settings, **off by default**. New
+  `lib/preferences.ts` (per-user booleans in SecureStore, sync first read, `useSyncExternalStore` so every screen
+  updates at once); Settings gets a **Features** group with an ID Check `Switch` (org colour), shown only when the CMS
+  allows ID checks; the client page shows the pill only when allowed **and** switched on. `SettingsRow` gained `right`.
+- On-device only: a new phone or reinstall starts with it off again. If the client wants it to follow the adviser
+  across devices, it needs a CMS user setting (backend change).
+
+---
+
 ## 2026-12-03 — ID Check on the client record (web "ID Verification"), part 1 of the client's request
 
 - Client asked for ID checks "inside the actual client" and "as a module … turned on as part of the menu". Built the

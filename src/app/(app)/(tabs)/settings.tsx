@@ -1,7 +1,8 @@
 import * as React from "react";
-import { Alert, Linking, Pressable, ScrollView, Text, View } from "react-native";
+import { Alert, Linking, Pressable, ScrollView, Switch, Text, View } from "react-native";
 
 import { useMyOrgs } from "@/api/advice.api";
+import { useIdCheckAccess } from "@/api/id-check.api";
 import { AppHeader } from "@/components/app-header";
 import { NinjaCmsLogo } from "@/components/brand/ninja-cms-logo";
 import { FadeIn } from "@/components/login/fade-in";
@@ -11,6 +12,7 @@ import { API_BASE_URL, PRIVACY_POLICY_URL, SUPPORT_EMAIL, SUPPORT_URL } from "@/
 import { appVersion } from "@/lib/app-version";
 import { ArrowLeftRight, CircleAlert, Info, KeyRound, LogOut, Mail, ShieldCheck, UserRound, UserX } from "@/lib/icons";
 import { openUrl } from "@/lib/open-url";
+import { usePreference } from "@/lib/preferences";
 import { roleLabel } from "@/lib/user-display";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import { useSession } from "@/providers/session-provider";
@@ -27,6 +29,7 @@ const FONT = {
  *   Member card (org-coloured pass: logo, monogram, name, email, role)
  *   Organisation   — current org (+ Switch when you belong to 2+)
  *   Account        — email, role, "Profile & password" (web portal settings)
+ *   Features       — ID Check on client records (on-device switch, default off; only when the CMS allows ID checks)
  *   App            — version (build), Support + Privacy policy (ninjacms.com.au, in-app browser)
  *   Sign out       — confirm, then back to sign-in (session provider clears the cache)
  *   Delete account — confirm, then a pre-filled deletion-request email (Ninja CRM pattern)
@@ -37,6 +40,8 @@ export default function SettingsScreen() {
   const orgsQuery = useMyOrgs();
   const user = session?.user;
   const canSwitch = (orgsQuery.data?.length ?? 0) > 1;
+  const idCheckAllowed = useIdCheckAccess(org?.id);
+  const [idCheckOn, setIdCheckOn] = usePreference("idCheck", user?.id);
 
   const { version, build } = appVersion();
 
@@ -134,6 +139,28 @@ export default function SettingsScreen() {
             />
           </SettingsGroup>
         </FadeIn>
+
+        {idCheckAllowed ? (
+          <FadeIn delay={210}>
+            <SettingsGroup title="Features">
+              <SettingsRow
+                icon={ShieldCheck}
+                label="ID Check"
+                caption={idCheckOn ? "Shown on client records" : "Show the ID Check section on client records"}
+                right={
+                  <Switch
+                    accessibilityLabel="ID Check on client records"
+                    value={idCheckOn}
+                    onValueChange={setIdCheckOn}
+                    trackColor={{ false: "#D6DEEA", true: theme.base }}
+                    thumbColor="#FFFFFF"
+                    ios_backgroundColor="#D6DEEA"
+                  />
+                }
+              />
+            </SettingsGroup>
+          </FadeIn>
+        ) : null}
 
         <FadeIn delay={240}>
           <SettingsGroup title="App">

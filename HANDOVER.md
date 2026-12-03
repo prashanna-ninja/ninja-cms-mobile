@@ -162,7 +162,8 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 > ✅ `SUPPORT_EMAIL` = **`support@ninjacms.com.au`** (since 2026-10-19), the same address as the live privacy policy.
 
 000. 🆕 **2026-12-03: ID Check** (web ID Verification) on the client record: built, typechecked, **not device-tested**
-   (needs an org with the ID verification module on and an adviser with ID Verification on). Part 2, an ID check
+   (needs an org with the ID verification module on and an adviser with ID Verification on), and the adviser must turn
+   it on in **Settings → Features → ID Check** (off by default, saved on the device). Part 2, an ID check
    module "in the menu", waits on the client: where it goes and which switch turns it on (docs/17, top). `ref/cms` moved
    to `5e714def`: revenue commits #171–#176 still to sweep (gotcha 18).
 00. ⚠️ **2026-11-30: CMS synced to `9cd0ba9`** (146 commits). Revenue tab fixed (CMS now requires `adviceId` on

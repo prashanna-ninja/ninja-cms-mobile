@@ -46,6 +46,7 @@ export function SettingsRow({
   onPress,
   trailing = onPress ? "chevron" : "none",
   leading,
+  right,
 }: {
   icon?: IconComponent;
   label: string;
@@ -55,6 +56,8 @@ export function SettingsRow({
   trailing?: "chevron" | "external" | "none";
   /** Replaces the icon tile (e.g. an org colour swatch). */
   leading?: React.ReactNode;
+  /** A control on the right (e.g. a Switch); shown after the value. */
+  right?: React.ReactNode;
 }) {
   const { theme } = useOrgTheme();
   const [pressed, setPressed] = React.useState(false);
@@ -84,6 +87,7 @@ export function SettingsRow({
           {value}
         </Text>
       ) : null}
+      {right}
       {trailing === "chevron" ? <ChevronRight size={18} color="#A3AFC6" strokeWidth={2.2} /> : null}
       {trailing === "external" ? <ExternalLink size={16} color="#A3AFC6" strokeWidth={2.2} /> : null}
     </View>
