@@ -146,7 +146,7 @@ export default function SettingsScreen() {
               <SettingsRow
                 icon={ShieldCheck}
                 label="ID Check tab"
-                caption={idCheckOn ? "Shown in the bottom bar" : "Show ID Verification in the bottom bar"}
+                caption="Show ID Verification in the bottom bar"
                 right={
                   <Switch
                     accessibilityLabel="Show the ID Check tab in the bottom bar"
