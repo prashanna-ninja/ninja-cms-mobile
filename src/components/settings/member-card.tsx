@@ -1,7 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { Text, View } from "react-native";
 
-import { OrgLogo } from "@/components/org-logo";
 import { displayName, initials, roleLabel } from "@/lib/user-display";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import { useSession } from "@/providers/session-provider";
@@ -16,9 +15,9 @@ const FONT = {
 /**
  * The signed-in user as an org "member card" — the centrepiece of Settings.
  *
- * Org gradient + the org logo, like the web portal nav, with the same faint
- * concentric circles PortalNav draws top-right. Below: an initials monogram,
- * name, email, and a letter-spaced role tag. Reads like an adviser's pass for
+ * Org gradient with the same faint concentric circles PortalNav draws top-right,
+ * the letter-spaced role tag top right, then an initials monogram, name and email
+ * (no org logo: the app bar shows it). Reads like an adviser's pass for
  * the organisation they're working in.
  */
 export function MemberCard() {
@@ -64,8 +63,8 @@ export function MemberCard() {
         ))}
       </View>
 
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-        <OrgLogo height={30} maxWidth={150} />
+      {/* Role badge, top right. No org logo here: the app bar above already shows it (2026-12-03). */}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
         {user?.role ? (
           <View
             style={{
