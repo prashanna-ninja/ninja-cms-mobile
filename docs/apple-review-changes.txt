@@ -1,0 +1,24 @@
+1. ID VERIFICATION (NEW)
+Advisers can now request an ID check for a client and follow it in the app. Open Clients > "ID Verification" to see everyone sent a check, search and filter by status, and start a new one with "+". Inside a client, the new "ID Check" section shows that client's status, check results and each request's timeline.
+The adviser sends a secure link by SMS, creates a personal link to share themselves, or copies the organisation's reusable generic link. The client completes the check on a web page in their own browser, never in this app. Please use "Create a personal link" rather than "Send by SMS" when trying it, so no text message goes to a real phone number.
+
+2. OPTIONAL ID CHECK TAB
+Settings > Features > "ID Check tab" adds an ID Check tab to the bottom bar, after Revenue. It is off by default and only appears for users whose organisation has ID Verification turned on.
+
+3. ORGANISATION LOGO
+The top bar now shows the signed-in organisation's own logo instead of the Ninja CMS logo. The Dashboard welcome card and the Settings member card no longer repeat it.
+
+4. REVENUE
+Revenue amounts now include GST, matching the web portal. The summary card shows gross revenue and "Gross after GST". Transaction counts were removed.
+
+5. CLIENTS
+The Clients page has two buttons under the title: "Add client" and "ID Verification".
+
+6. EXTERNAL SERVICES (ADDED)
+Our backend now also uses:
+- Entrust Identity Verification (formerly Onfido): performs the ID checks advisers request. The client's ID document and selfie go straight from the client's browser to Entrust, not through this app.
+- Crazytel: sends the ID check text message when the adviser chooses SMS.
+The app still embeds no third-party SDKs: no analytics, crash reporting, advertising or tracking.
+
+7. PERMISSIONS
+No change: the app requests no device permissions. The new Copy button only writes a link to the clipboard; the app never reads it.
