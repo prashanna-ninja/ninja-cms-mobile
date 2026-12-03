@@ -5,7 +5,6 @@ import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } fro
 
 import { useArchiveClient, useClientDetail, useClientRevenueAccess, useDeleteClient } from "@/api/client-detail.api";
 import { useIdCheckAccess } from "@/api/id-check.api";
-import { usePreference } from "@/lib/preferences";
 import { AppHeader } from "@/components/app-header";
 import { ActivitySection } from "@/components/client-detail/activity-section";
 import { FactFindSection } from "@/components/client-detail/fact-find-section";
@@ -39,15 +38,14 @@ export default function ClientDetailScreen() {
 
   const client = useClientDetail(adviceId, id);
   const revenueAllowed = useClientRevenueAccess(adviceId, id);
-  // ID Check: the CMS must allow it AND the adviser has switched it on in Settings (default off).
+  // ID Check section: whenever the CMS allows ID checks (the Settings switch only controls the bottom tab).
   const idCheckAllowed = useIdCheckAccess(adviceId);
-  const [idCheckOn] = usePreference("idCheck", session?.user.id);
   const sections = React.useMemo(
     () =>
       SECTIONS.filter(
-        (s) => (s.key !== "revenue" || revenueAllowed === true) && (s.key !== "id-check" || (idCheckOn && idCheckAllowed === true)),
+        (s) => (s.key !== "revenue" || revenueAllowed === true) && (s.key !== "id-check" || idCheckAllowed === true),
       ),
-    [revenueAllowed, idCheckAllowed, idCheckOn],
+    [revenueAllowed, idCheckAllowed],
   );
   const [section, setSection] = React.useState<SectionKey>(() => (SECTIONS.some((s) => s.key === tab) ? (tab as SectionKey) : "overview"));
   const active: SectionKey = sections.some((s) => s.key === section) ? section : "overview";

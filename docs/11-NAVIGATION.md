@@ -14,13 +14,14 @@ src/app/
     └── (tabs)/
         ├── _layout.tsx       bottom tabs, org-coloured
         ├── index.tsx         Dashboard — welcome banner + Notices (docs/09)
-        ├── clients/          Clients    — Stack: index (Client Records list) + [id] (client). Hidden without access.
+        ├── clients/          Clients    — Stack: index (Client Records list) + [id] (client) + id-checks/ (ID Verification list + [id]). Hidden without access.
         ├── workflows/        Workflows  — list · [workflowId] board · [workflowId]/[placementId] (docs/13)
         ├── revenue/          Revenue    — index (My Revenue) · map-client (Map Clients) (docs/14). Hidden without access.
+        ├── id-check/         ID Check   — index (ID Verification list) · [id] (docs/17). Hidden unless CMS access AND the Settings switch.
         └── settings.tsx      Settings   — member card, org, account, app, sign out, delete account
 ```
 
-URLs: `/` (Dashboard), `/clients`, `/workflows`, `/revenue`, `/revenue/map-client`, `/settings`, `/select-org`, `/sign-in`, `/forgot-password`.
+URLs: `/` (Dashboard), `/clients`, `/clients/id-checks`, `/workflows`, `/revenue`, `/revenue/map-client`, `/id-check`, `/settings`, `/select-org`, `/sign-in`, `/forgot-password`.
 
 ## 2. Tab bar
 
@@ -30,7 +31,7 @@ URLs: `/` (Dashboard), `/clients`, `/workflows`, `/revenue`, `/revenue/map-clien
 - Active tint = **`theme.logoTint`** (the org colour, darkened only if it's too pale for the white bar);
   inactive `#8A97B5`; white bar with a `#E2E8F2` hairline; labels Bricolage 500 11pt.
 - Icons (lucide): Dashboard `layout-dashboard`, Clients `users`, Workflows `workflow`, Revenue `chart-line`,
-  Settings `settings`.
+  ID Check `shield-check`, Settings `settings`.
   The focused icon gets a heavier stroke.
 - `sceneStyle` = `#F0F4FB` (= `bg-background`) so switching tabs never flashes.
 - **Custom `tabBarButton` (`TabButton`), no ripple.** React Navigation's default tab button uses

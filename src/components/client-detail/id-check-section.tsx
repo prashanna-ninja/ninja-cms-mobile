@@ -114,7 +114,8 @@ function RequestButton({ onPress }: { onPress: () => void }) {
 
 /* ------------------------------ detail ------------------------------ */
 
-function IdCheckDetailView({
+/** Status card, check results and requests for one ID check person (also the ID Verification detail screen). */
+export function IdCheckDetailView({
   adviceId,
   verificationClientId,
   onOpenSheet,

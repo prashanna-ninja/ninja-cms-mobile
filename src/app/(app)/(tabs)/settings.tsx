@@ -29,7 +29,7 @@ const FONT = {
  *   Member card (org-coloured pass: logo, monogram, name, email, role)
  *   Organisation   — current org (+ Switch when you belong to 2+)
  *   Account        — email, role, "Profile & password" (web portal settings)
- *   Features       — ID Check on client records (on-device switch, default off; only when the CMS allows ID checks)
+ *   Features       — ID Check tab in the bottom bar (on-device switch, default off; only when the CMS allows ID checks)
  *   App            — version (build), Support + Privacy policy (ninjacms.com.au, in-app browser)
  *   Sign out       — confirm, then back to sign-in (session provider clears the cache)
  *   Delete account — confirm, then a pre-filled deletion-request email (Ninja CRM pattern)
@@ -145,11 +145,11 @@ export default function SettingsScreen() {
             <SettingsGroup title="Features">
               <SettingsRow
                 icon={ShieldCheck}
-                label="ID Check"
-                caption={idCheckOn ? "Shown on client records" : "Show the ID Check section on client records"}
+                label="ID Check tab"
+                caption={idCheckOn ? "Shown in the bottom bar" : "Show ID Verification in the bottom bar"}
                 right={
                   <Switch
-                    accessibilityLabel="ID Check on client records"
+                    accessibilityLabel="Show the ID Check tab in the bottom bar"
                     value={idCheckOn}
                     onValueChange={setIdCheckOn}
                     trackColor={{ false: "#D6DEEA", true: theme.base }}

@@ -3,9 +3,14 @@
 Built 2026-12-03, at the client's request: *"make sure that ID checks can be requested on the CMS app — both
 inside the actual client, but also, as a module, it can be turned on as part of the menu."*
 
-- ✅ **Part 1 — inside the client**: an **ID Check** section on the client record (this doc).
-- ⬜ **Part 2 — the module in the menu**: not built. Waiting on the client to say where it goes (Dashboard tile like the
-  web, Settings / "More", or a tab) and what "turned on" means (the existing per-adviser switch vs a new org switch).
+As the user specified (2026-12-03):
+- ✅ **ID Verification page** (the web's list + detail): `components/id-check/id-check-list-screen.tsx` +
+  `id-check-person-screen.tsx`, reachable two ways:
+  - **Clients → shield button** (white 40px tile left of the "+", shown when the CMS allows ID checks) →
+    `/clients/id-checks` (inside the Clients stack, "‹ Clients" goes back);
+  - **ID Check tab** in the bottom bar, **after Revenue** → `/id-check`. Shown only when the CMS allows ID checks **and**
+    the adviser switched it on in **Settings → Features → ID Check tab** (**off by default**).
+- ✅ **ID Check section inside a client record** (extra): shown whenever the CMS allows ID checks (not tied to the switch).
 
 ## 1. What it is (CMS)
 
@@ -54,11 +59,16 @@ before sending.
 
 ## 4. Mobile (`clients/[id].tsx` → `components/client-detail/id-check-section.tsx`)
 
-- **Pill:** "ID Check" (shield, sky tint) right after Overview. Shown only when **both** hold: the probe allows it
-  (CMS access) **and** the adviser has turned it on in **Settings → Features → ID Check** (2026-12-03, at the user's
-  request). The switch is **off by default**, saved on the device per user (`lib/preferences.ts`, SecureStore key
-  `<scheme>_pref_idCheck_<userId>`, not synced to the CMS), and the Features group only appears when the CMS allows ID
-  checks. Flipping it updates open screens straight away.
+- **Pill:** "ID Check" (shield, sky tint) right after Overview, whenever the probe allows it.
+- **Settings switch** (`Features → ID Check tab`): controls only the **bottom-bar tab**. Off by default, saved on the
+  device per user (`lib/preferences.ts`, SecureStore key `<scheme>_pref_idCheck_<userId>`, not synced to the CMS); the
+  Features group appears only when the CMS allows ID checks. Flipping it shows / hides the tab straight away.
+
+**ID Verification list** (`id-check-list-screen.tsx`): title + count + **+ New ID check** (same sheet, empty form; after
+sending it opens the new person), search (name / email / mobile, 350 ms debounce), status chips (All · Verified · In
+progress · Not verified · Pending → `status=`), cards (monogram, name, status badge, email · mobile, "Requested …",
+"Report updated"), 20 a page, newest request first, pull to refresh. **Person screen** (`id-check-person-screen.tsx`):
+name header + the same status / checks / requests view as the client section.
 - **No email on the record** → "Add an email first" + **Edit client**.
 - **No ID check yet** → start card + **Request ID check**.
 - **Has one** → **status card** (status in colour: Verified emerald / In progress org tint / Not verified red / Pending
@@ -76,7 +86,7 @@ before sending.
 - Query keys: `qk.idChecks / idCheckAccess / idCheckLookup / idCheck`, all under `["id-check", adviceId]`.
 
 **Not in the app (web has them):** the liveness **video** player (needs an authenticated video stream), the
-"generic link" for emails (`intake-link`), the ID Verification list / module page (Part 2).
+"generic link" for emails (`intake-link`), the list's watchlist / report filters and sort options.
 
 **No new native modules** (expo-file-system + expo-sharing were already in the build).
 

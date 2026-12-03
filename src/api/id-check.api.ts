@@ -1,8 +1,8 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError, apiFetch } from "@/lib/api-client";
 import { qk } from "@/lib/query-keys";
-import type { IdCheckContact, IdCheckDetail, IdCheckListResponse, IdCheckSendResult } from "@/types/id-check.types";
+import type { IdCheckContact, IdCheckDetail, IdCheckListResponse, IdCheckSendResult, IdCheckStatus } from "@/types/id-check.types";
 
 /**
  * ID check — the web's ID Verification (/portal/[adviceId]/verification). Every route runs CMS
@@ -28,6 +28,24 @@ export function useIdCheckAccess(adviceId: string | undefined): boolean | undefi
   if (probe.error instanceof ApiError && probe.error.status === 403) return false;
   if (probe.isError) return false;
   return probe.data;
+}
+
+export type IdCheckListFilters = { search: string; status: IdCheckStatus | "all" };
+
+/** The ID Verification list (web PortalVerificationClientsPage): newest request first, 20 a page. */
+export function useIdCheckList(adviceId: string | undefined, filters: IdCheckListFilters) {
+  return useInfiniteQuery({
+    queryKey: qk.idCheckList(adviceId ?? "", filters),
+    queryFn: ({ pageParam }) => {
+      const params = new URLSearchParams({ page: String(pageParam), pageSize: "20", sort: "newest", status: filters.status });
+      if (filters.search) params.set("q", filters.search);
+      return apiFetch<IdCheckListResponse>(`${base(adviceId!)}?${params.toString()}`);
+    },
+    initialPageParam: 1,
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    enabled: !!adviceId,
+    retry: noRetryOn4xx,
+  });
 }
 
 /**

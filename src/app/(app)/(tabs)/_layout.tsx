@@ -4,10 +4,13 @@ import { Pressable, type ColorValue } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useClientRecordsAccess } from "@/api/clients.api";
+import { useIdCheckAccess } from "@/api/id-check.api";
 import { useRevenueAccess } from "@/api/revenue.api";
 import { useWorkflowsAccess } from "@/api/workflows.api";
-import { ChartLine, LayoutDashboard, Settings, Users, Workflow } from "@/lib/icons";
+import { ChartLine, LayoutDashboard, Settings, ShieldCheck, Users, Workflow } from "@/lib/icons";
+import { usePreference } from "@/lib/preferences";
 import { useOrgTheme } from "@/providers/org-theme-provider";
+import { useSession } from "@/providers/session-provider";
 
 type IconComponent = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
@@ -66,7 +69,7 @@ function TabButton({
  * The portal's bottom tabs, in the active org's colour (`theme.logoTint` — the
  * org colour, darkened only if too pale to read on the white bar).
  *
- *   Dashboard · Clients · Workflows · Revenue · Settings
+ *   Dashboard · Clients · Workflows · Revenue · ID Check · Settings
  *
  * JS tabs (`expo-router/js-tabs`) rather than NativeTabs: still "unstable" in
  * SDK 57, and JS tabs take lucide icons + any tint colour directly.
@@ -76,6 +79,9 @@ function TabButton({
  * `useClientRecordsAccess` — mirrors the web exactly). Workflows is gated the same way
  * (`useWorkflowsAccess`), and Revenue too (`useRevenueAccess` — the user's own revenue). See
  * docs/11-NAVIGATION.md, docs/12-CLIENTS.md, docs/13-WORKFLOWS.md, docs/14-REVENUE.md.
+ *
+ * ID Check (web ID Verification) needs CMS access (`useIdCheckAccess`, 403 → no) AND the adviser's own
+ * Settings switch (on-device, default off). The routes stay reachable from Clients → shield. docs/17.
  */
 export default function TabsLayout() {
   const { org, theme } = useOrgTheme();
@@ -85,6 +91,9 @@ export default function TabsLayout() {
   const canSeeWorkflows = useWorkflowsAccess(org?.id) === true;
   // Revenue: admin/orgadmin, or an adviser with revenueVisibilityEnabled (web "My Revenue"); 403 → hidden.
   const canSeeRevenue = useRevenueAccess(org?.id) === true;
+  const { data: session } = useSession();
+  const [idCheckTabOn] = usePreference("idCheck", session?.user.id);
+  const canSeeIdCheck = useIdCheckAccess(org?.id) === true && idCheckTabOn;
   const insets = useSafeAreaInsets();
 
   return (
@@ -139,6 +148,14 @@ export default function TabsLayout() {
           title: "Revenue",
           href: canSeeRevenue ? undefined : null,
           tabBarIcon: ({ color, focused }) => <TabIcon icon={ChartLine} color={color} focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
+        name="id-check"
+        options={{
+          title: "ID Check",
+          href: canSeeIdCheck ? undefined : null,
+          tabBarIcon: ({ color, focused }) => <TabIcon icon={ShieldCheck} color={color} focused={focused} />,
         }}
       />
       <Tabs.Screen

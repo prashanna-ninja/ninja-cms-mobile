@@ -7,7 +7,7 @@ import { C, F, PillButton, errorMessage, text } from "@/components/client-detail
 import { normaliseAuMobile } from "@/lib/id-check/format";
 import { Check, Link2, Pencil, Send, Share2 } from "@/lib/icons";
 import { useOrgTheme } from "@/providers/org-theme-provider";
-import type { IdCheckContact } from "@/types/id-check.types";
+import type { IdCheckContact, IdCheckSendResult } from "@/types/id-check.types";
 
 export type IdCheckSheetMode = "request" | "resend" | "edit";
 
@@ -33,12 +33,15 @@ export function IdCheckSheet({
   verificationClientId,
   initial,
   onClose,
+  onSent,
 }: {
   adviceId: string;
   mode: IdCheckSheetMode;
   verificationClientId?: string;
   initial: IdCheckContact;
   onClose: () => void;
+  /** After a send: called once the sheet is closed (e.g. open the new person). */
+  onSent?: (result: IdCheckSendResult) => void;
 }) {
   const insets = useSafeAreaInsets();
   const { theme } = useOrgTheme();
@@ -48,6 +51,11 @@ export function IdCheckSheet({
   const [sms, setSms] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [link, setLink] = React.useState<string | null>(null);
+  const [sent, setSent] = React.useState<IdCheckSendResult | null>(null);
+  const finish = () => {
+    onClose();
+    if (sent) onSent?.(sent);
+  };
   const pending = send.isPending || update.isPending;
 
   const set = (key: keyof IdCheckContact) => (value: string) => {
@@ -87,8 +95,10 @@ export function IdCheckSheet({
         onSuccess: (res) => {
           if (res.smsSent) {
             onClose();
+            onSent?.(res);
             Alert.alert("ID check sent", `We texted the link to ${contact.firstName}. You'll see the status here as they go.`);
           } else {
+            setSent(res);
             setLink(res.linkUrl);
           }
         },
@@ -105,9 +115,9 @@ export function IdCheckSheet({
   const copy = COPY[mode];
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={pending ? undefined : onClose} statusBarTranslucent>
+    <Modal visible transparent animationType="slide" onRequestClose={pending ? undefined : finish} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
-        <Pressable accessibilityLabel="Close" onPress={pending ? undefined : onClose} style={{ position: "absolute", inset: 0, backgroundColor: "rgba(13,27,62,0.35)" }} />
+        <Pressable accessibilityLabel="Close" onPress={pending ? undefined : finish} style={{ position: "absolute", inset: 0, backgroundColor: "rgba(13,27,62,0.35)" }} />
         <View style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, paddingBottom: insets.bottom + 14, maxHeight: "90%" }}>
           <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#DCE3EE", marginBottom: 12 }} />
           <View style={{ paddingHorizontal: 20, marginBottom: 12, gap: 3 }}>
@@ -191,7 +201,7 @@ export function IdCheckSheet({
           <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>
             {link ? (
               <>
-                <PillButton label="Done" onPress={onClose} />
+                <PillButton label="Done" onPress={finish} />
                 <PillButton label="Share link" icon={Share2} filled color={theme.base} onPress={shareLink} />
               </>
             ) : (

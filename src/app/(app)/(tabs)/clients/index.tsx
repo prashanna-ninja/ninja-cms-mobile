@@ -4,6 +4,7 @@ import * as React from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 
 import { useClientRecords } from "@/api/clients.api";
+import { useIdCheckAccess } from "@/api/id-check.api";
 import { AppHeader } from "@/components/app-header";
 import { ClientCard } from "@/components/clients/client-card";
 import { OptionSheet, type SheetOption } from "@/components/clients/option-sheet";
@@ -11,7 +12,7 @@ import { HeaderAddButton } from "@/components/header-add-button";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { CLIENT_SOURCES, CLIENT_TYPES, clientSourceLabel, clientTypeLabel } from "@/lib/clients";
 import { ApiError } from "@/lib/api-client";
-import { ChevronDown, Contact, Inbox, Search, X } from "@/lib/icons";
+import { ChevronDown, Contact, Inbox, Search, ShieldCheck, X } from "@/lib/icons";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import { useSession } from "@/providers/session-provider";
 import {
@@ -46,6 +47,8 @@ export default function ClientRecordsScreen() {
   const { data: session } = useSession();
   // Staff can open and edit clients but not add them (web hides "Add client" too).
   const canAdd = session?.user.role !== "staff";
+  // Shield button → ID Verification, when the CMS allows ID checks (independent of the tab switch).
+  const canIdCheck = useIdCheckAccess(org?.id) === true;
   const queryClient = useQueryClient();
 
   const [searchInput, setSearchInput] = React.useState("");
@@ -121,6 +124,7 @@ export default function ClientRecordsScreen() {
           </View>
           <Text style={{ fontFamily: FONT.regular, fontSize: 13, color: "#7089B8" }}>Client profiles, fact finds, and notes.</Text>
         </View>
+        {canIdCheck ? <HeaderIconButton label="ID Verification" icon={ShieldCheck} onPress={() => router.push("/clients/id-checks")} /> : null}
         {canAdd ? <HeaderAddButton label="Add client" onPress={() => router.push("/clients/new")} /> : null}
       </View>
 
@@ -309,6 +313,43 @@ export default function ClientRecordsScreen() {
         />
       ) : null}
     </View>
+  );
+}
+
+/** A quiet 40px header tile (white, hairline border, org-tinted icon) beside the "+" — secondary to it. */
+function HeaderIconButton({
+  label,
+  icon: Icon,
+  onPress,
+}: {
+  label: string;
+  icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
+  onPress: () => void;
+}) {
+  const { theme } = useOrgTheme();
+  const [pressed, setPressed] = React.useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      hitSlop={6}
+      style={{
+        width: 40,
+        height: 40,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: "#DCE3EE",
+        backgroundColor: pressed ? theme.soft : "#FFFFFF",
+        alignItems: "center",
+        justifyContent: "center",
+        transform: [{ scale: pressed ? 0.94 : 1 }],
+      }}
+    >
+      <Icon size={19} color={theme.text} strokeWidth={2.1} />
+    </Pressable>
   );
 }
 

@@ -50,6 +50,8 @@ export const qk = {
   idChecks: (adviceId: string) => ["id-check", adviceId] as const,
   /** GET /api/portal/[adviceId]/verification?pageSize=10 — access probe (403 = no ID checks). */
   idCheckAccess: (adviceId: string) => ["id-check", adviceId, "access"] as const,
+  /** GET …/verification?q&status&page (infinite) — the ID Verification list. */
+  idCheckList: (adviceId: string, filters: object) => ["id-check", adviceId, "list", filters] as const,
   /** GET …/verification?q=<email> — the ID check person for a client record's email. */
   idCheckLookup: (adviceId: string, email: string) => ["id-check", adviceId, "lookup", email] as const,
   /** GET …/verification/[verificationClientId] — status, checks, request history. */
