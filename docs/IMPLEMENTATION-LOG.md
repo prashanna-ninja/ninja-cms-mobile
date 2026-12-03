@@ -5,6 +5,16 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — expo-clipboard: Copy on every ID check link (⚠️ native → rebuild)
+
+- Added **expo-clipboard** (`npx expo install`, ~57.0.2). `ShareableLink` is now URL box + **Copy · Share · Open**
+  (Copy shows "Copied" for 2 s). Probed with `requireOptionalNativeModule("ExpoClipboard")` and imported lazily, so a
+  dev build from before this falls back to the share sheet instead of crashing.
+- Rebuild: `npx expo prebuild --clean && npx expo run:ios` / `run:android` (or a new EAS dev build). Logged in docs/02 §6.
+- expo-doctor still reports 7 Expo patch updates (expo 57.0.34 etc.), unrelated; left for a deps commit.
+
+---
+
 ## 2026-12-03 — Clients action row + generic link
 
 - Clients header: the shield tile + "+" looked cramped (subtitle wrapped). Replaced with a row of two equal buttons under

@@ -109,6 +109,7 @@ export { default as Wallet } from "lucide-react-native/icons/wallet";
 export { default as BadgeCheck } from "lucide-react-native/icons/badge-check";
 export { default as CircleMinus } from "lucide-react-native/icons/circle-minus";
 export { default as CircleX } from "lucide-react-native/icons/circle-x";
+export { default as Copy } from "lucide-react-native/icons/copy";
 export { default as Clock } from "lucide-react-native/icons/clock-3";
 export { default as Send } from "lucide-react-native/icons/send";
 export { default as ShieldAlert } from "lucide-react-native/icons/shield-alert";

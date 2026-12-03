@@ -127,6 +127,7 @@ react-native-worklets.
 | 2026-10-06 | **expo-sharing** (Fact Find → Generate PDF). expo-file-system is now a direct dependency but already shipped inside `expo`, so it adds no native code | fact-find PDF commit | ✅ |
 | 2026-10-19 | `android.blockedPermissions`: SYSTEM_ALERT_WINDOW, READ/WRITE_EXTERNAL_STORAGE removed from the release manifest (the document picker and the share sheet don't need them; fewer Play permission questions) | store prep commit | — |
 | 2026-10-26 | Expo SDK 57 patch updates (expo 57.0.31, expo-dev-client, expo-linking, expo-network, expo-router, expo-sharing, expo-splash-screen) | deps commit | ✅ |
+| 2026-12-03 | **expo-clipboard** ~57.0.2 (ID Check links → Copy button). Probed with `requireOptionalNativeModule("ExpoClipboard")`; an older build falls back to the share sheet | ID check copy commit | ✅ |
 
 ## 7. Order of work
 

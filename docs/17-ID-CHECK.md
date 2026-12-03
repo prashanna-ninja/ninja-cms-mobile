@@ -91,10 +91,13 @@ name header + the same status / checks / requests view as the client section.
 **Not in the app (web has them):** the liveness **video** player (needs an authenticated video stream), the
 list's watchlist / report filters and sort options.
 
-Links (personal, a live request's, generic) all use `components/id-check/shareable-link.tsx`: the URL in a soft box +
-**Share** (share sheet, which has Copy) + **Open** (in-app browser), like the web's copy / open icons.
+Links (personal, a live request's, generic) all use `components/id-check/shareable-link.tsx`: the URL in a soft box, then
+**Copy** (expo-clipboard, "Copied" for 2 s) · **Share** (share sheet) · **Open** (in-app browser), like the web's copy /
+open icons. **expo-clipboard is a native module (2026-12-03): rebuild the dev app**; an older build falls back to the
+share sheet on Copy.
 
-**No new native modules** (expo-file-system + expo-sharing were already in the build).
+**Native modules:** expo-file-system + expo-sharing were already in the build; **expo-clipboard** was added for Copy
+(docs/02 §6 rebuild log).
 
 ## 5. Privacy / store notes
 
