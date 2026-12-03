@@ -44,4 +44,14 @@ export const qk = {
   revenueAccounts: (adviceId: string, filters: object) => ["my-revenue", adviceId, "accounts", filters] as const,
   /** GET /api/my-revenue/clients?search= — your clients for the map-to-client picker. */
   revenueClients: (adviceId: string, search: string) => ["my-revenue", adviceId, "clients", search] as const,
+
+  /* ID check (web "ID Verification") — all under "id-check" so one prefix refreshes them. */
+  /** Every ID check key for an org. */
+  idChecks: (adviceId: string) => ["id-check", adviceId] as const,
+  /** GET /api/portal/[adviceId]/verification?pageSize=10 — access probe (403 = no ID checks). */
+  idCheckAccess: (adviceId: string) => ["id-check", adviceId, "access"] as const,
+  /** GET …/verification?q=<email> — the ID check person for a client record's email. */
+  idCheckLookup: (adviceId: string, email: string) => ["id-check", adviceId, "lookup", email] as const,
+  /** GET …/verification/[verificationClientId] — status, checks, request history. */
+  idCheck: (adviceId: string, verificationClientId: string) => ["id-check", adviceId, "detail", verificationClientId] as const,
 };

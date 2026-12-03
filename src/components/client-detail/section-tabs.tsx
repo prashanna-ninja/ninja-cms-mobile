@@ -2,18 +2,20 @@ import * as React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { F } from "@/components/client-detail/ui";
-import { Activity, CalendarClock, DollarSign, FileText, Folder, LayoutGrid, StickyNote } from "@/lib/icons";
+import { Activity, CalendarClock, DollarSign, FileText, Folder, LayoutGrid, ShieldCheck, StickyNote } from "@/lib/icons";
 
 type IconComponent = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
-export type SectionKey = "overview" | "revenue" | "fact-find" | "files" | "notes" | "annual-consent" | "activity";
+export type SectionKey = "overview" | "id-check" | "revenue" | "fact-find" | "files" | "notes" | "annual-consent" | "activity";
 
 /**
  * The web's section pills (components/clients/ClientOverviewQuickLinks.tsx):
  * same order, labels, lucide icons and accent tints (Tailwind -50 bg / -600 fg).
+ * "ID Check" is app-only (the web keeps ID Verification on its own page) — sky tint.
  */
 export const SECTIONS: { key: SectionKey; label: string; icon: IconComponent; bg: string; fg: string }[] = [
   { key: "overview", label: "Overview", icon: LayoutGrid, bg: "#F5F5F5", fg: "#525252" },
+  { key: "id-check", label: "ID Check", icon: ShieldCheck, bg: "#F0F9FF", fg: "#0284C7" },
   { key: "revenue", label: "Revenue", icon: DollarSign, bg: "#ECFDF5", fg: "#059669" },
   { key: "fact-find", label: "Fact Find", icon: FileText, bg: "#EFF6FF", fg: "#2563EB" },
   { key: "files", label: "Files", icon: Folder, bg: "#FFFBEB", fg: "#D97706" },

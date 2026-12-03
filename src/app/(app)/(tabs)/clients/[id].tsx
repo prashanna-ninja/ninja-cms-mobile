@@ -4,10 +4,12 @@ import * as React from "react";
 import { Alert, Linking, Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { useArchiveClient, useClientDetail, useClientRevenueAccess, useDeleteClient } from "@/api/client-detail.api";
+import { useIdCheckAccess } from "@/api/id-check.api";
 import { AppHeader } from "@/components/app-header";
 import { ActivitySection } from "@/components/client-detail/activity-section";
 import { FactFindSection } from "@/components/client-detail/fact-find-section";
 import { FilesSection } from "@/components/client-detail/files-section";
+import { IdCheckSection } from "@/components/client-detail/id-check-section";
 import { NotesSection } from "@/components/client-detail/notes-section";
 import { OngoingSection } from "@/components/client-detail/ongoing-section";
 import { OverviewSection } from "@/components/client-detail/overview-section";
@@ -23,8 +25,8 @@ import { useSession } from "@/providers/session-provider";
 
 /**
  * A client record — the web's /portal/[adviceId]/client-records/[clientId]:
- * header card + section pills (Overview · Revenue · Fact Find · Files · File Notes ·
- * Ongoing client · Activity Log). Revenue only when the server allows it.
+ * header card + section pills (Overview · ID Check · Revenue · Fact Find · Files · File Notes ·
+ * Ongoing client · Activity Log). ID Check and Revenue only when the server allows them.
  * `?tab=` selects a section (like the web). docs/12-CLIENTS.md §6.
  */
 export default function ClientDetailScreen() {
@@ -36,7 +38,14 @@ export default function ClientDetailScreen() {
 
   const client = useClientDetail(adviceId, id);
   const revenueAllowed = useClientRevenueAccess(adviceId, id);
-  const sections = React.useMemo(() => SECTIONS.filter((s) => s.key !== "revenue" || revenueAllowed === true), [revenueAllowed]);
+  const idCheckAllowed = useIdCheckAccess(adviceId);
+  const sections = React.useMemo(
+    () =>
+      SECTIONS.filter(
+        (s) => (s.key !== "revenue" || revenueAllowed === true) && (s.key !== "id-check" || idCheckAllowed === true),
+      ),
+    [revenueAllowed, idCheckAllowed],
+  );
   const [section, setSection] = React.useState<SectionKey>(() => (SECTIONS.some((s) => s.key === tab) ? (tab as SectionKey) : "overview"));
   const active: SectionKey = sections.some((s) => s.key === section) ? section : "overview";
   const [refreshing, setRefreshing] = React.useState(false);
@@ -44,7 +53,10 @@ export default function ClientDetailScreen() {
   const onRefresh = async () => {
     setRefreshing(true);
     try {
-      await queryClient.invalidateQueries({ queryKey: ["client"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["client"] }),
+        queryClient.invalidateQueries({ queryKey: ["id-check"] }),
+      ]);
     } finally {
       setRefreshing(false);
     }
@@ -144,6 +156,8 @@ export default function ClientDetailScreen() {
           {client.data && adviceId ? (
             active === "overview" ? (
               <OverviewSection client={client.data} adviceId={adviceId} adviserName={adviserName} onOpenClient={openClient} />
+            ) : active === "id-check" ? (
+              <IdCheckSection adviceId={adviceId} client={client.data} />
             ) : active === "revenue" ? (
               <RevenueSection adviceId={adviceId} clientId={id} />
             ) : active === "fact-find" ? (
