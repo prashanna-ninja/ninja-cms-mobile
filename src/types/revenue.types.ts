@@ -18,8 +18,12 @@ export type RevenueTransaction = {
   feeType: "upfront" | "ongoing" | null;
   feeTypeName: string | null;
   datePaid: string;
+  /** Ex GST (raw import amounts). */
   grossAmount: string;
   netAmount: string;
+  /** Incl GST (CMS #173+): what the web shows by default ("Gross (incl GST)"). Optional for older CMS builds. */
+  grossIncGst?: string;
+  netIncGst?: string;
   client: { id: string; name: string; type: string } | null;
 };
 
@@ -59,7 +63,7 @@ export type RevenueFilters = {
   datePaidFrom: string;
   datePaidTo: string;
   /** "" = newest first (server default). */
-  sortBy: "" | "datePaid" | "-netAmount" | "netAmount";
+  sortBy: "" | "datePaid" | "-grossAmount" | "grossAmount";
 };
 
 export const DEFAULT_REVENUE_FILTERS: RevenueFilters = {

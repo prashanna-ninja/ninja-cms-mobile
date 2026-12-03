@@ -45,11 +45,13 @@ export function TransactionRow({ tx, onPress, first }: { tx: RevenueTransaction;
   const ent = entityStyle(tx.entity);
   const fee = tx.feeType ? FEE_STYLES[tx.feeType] : null;
   const product = [tx.productProvider, tx.subproductName].filter(Boolean).join(" · ");
+  // Same basis as the hero and the web default: gross incl GST, with the ex-GST figure underneath.
+  const gross = tx.grossIncGst ?? tx.grossAmount;
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${accountLabel(tx)}, ${formatMoney(tx.netAmount)} net. ${tx.client ? `Mapped to ${tx.client.name}` : "Unmapped"}. Map client`}
+      accessibilityLabel={`${accountLabel(tx)}, ${formatMoney(gross)} gross including GST. ${tx.client ? `Mapped to ${tx.client.name}` : "Unmapped"}. Map client`}
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
@@ -82,9 +84,9 @@ export function TransactionRow({ tx, onPress, first }: { tx: RevenueTransaction;
             ) : null}
           </View>
           <View style={{ alignItems: "flex-end", gap: 1 }}>
-            <Text style={{ fontFamily: F.bold, fontSize: 15, color: "#0D1B3E", fontVariant: ["tabular-nums"] }}>{formatMoney(tx.netAmount)}</Text>
+            <Text style={{ fontFamily: F.bold, fontSize: 15, color: "#0D1B3E", fontVariant: ["tabular-nums"] }}>{formatMoney(gross)}</Text>
             <Text style={{ fontFamily: F.regular, fontSize: 11.5, color: "#9AA6BF", fontVariant: ["tabular-nums"] }}>
-              {`gross ${formatMoney(tx.grossAmount)}`}
+              {tx.grossIncGst ? `${formatMoney(tx.grossAmount)} ex GST` : "gross"}
             </Text>
           </View>
         </View>

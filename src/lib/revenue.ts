@@ -21,8 +21,8 @@ export const FEE_STYLES = {
 export const SORT_OPTIONS: { value: RevenueFilters["sortBy"]; label: string }[] = [
   { value: "", label: "Newest first" },
   { value: "datePaid", label: "Oldest first" },
-  { value: "-netAmount", label: "Highest net" },
-  { value: "netAmount", label: "Lowest net" },
+  { value: "-grossAmount", label: "Highest amount" },
+  { value: "grossAmount", label: "Lowest amount" },
 ];
 
 /* ── date presets (web RevenueDateRangeFilter), as Brisbane calendar dates ── */

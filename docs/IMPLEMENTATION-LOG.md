@@ -5,6 +5,18 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — Revenue amounts checked against the web: rows now gross incl GST
+
+- Web My Revenue has an **Amount** picker: Gross (incl GST) [default] · Gross (ex GST) · After split (incl / ex GST,
+  only when the adviser has a split). Its cards follow the picker. There is no "after GST" wording on the web; the app's
+  "Gross · after GST" tile = the web's **Gross (ex GST)** (`amounts.total["gross-ex"]`). Hero = `grossAmount` (incl GST,
+  = `amounts.total.gross`). Both correct.
+- Bug fixed: transaction rows showed `netAmount` / `grossAmount`, which on `/transactions` are the raw **ex GST** amounts,
+  so rows didn't match the hero. Rows now show `grossIncGst` with "$x ex GST" under it; sort is by amount (`grossAmount`)
+  instead of net. Not built: the Amount picker itself.
+
+---
+
 ## 2026-12-03 — Revenue: "Gross · after GST", no transaction counts · App bar: the org's logo
 
 - **Revenue hero:** the CMS (#173/#174) now returns `grossAmount` / `netAmount` **incl GST** plus `amounts.total`
