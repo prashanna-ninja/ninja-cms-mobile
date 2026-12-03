@@ -5,6 +5,15 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — Clients action row + generic link
+
+- Clients header: the shield tile + "+" looked cramped (subtitle wrapped). Replaced with a row of two equal buttons under
+  the title, **Add client** (org fill) and **ID Verification** (white, shield); one alone goes full width.
+- ID Verification page now has the web's **Generic link** card (`GET …/verification/intake-link`, hidden on 403), and the
+  New ID check sheet has the third option **Generic link**. New `ShareableLink` (URL + Share + Open) used for every link.
+
+---
+
 ## 2026-12-03 — ID Verification page + ID Check tab (switch now controls the tab)
 
 - The user clarified: build an **ID Verification page** (web list + detail), put a button to it on the **Clients page**,

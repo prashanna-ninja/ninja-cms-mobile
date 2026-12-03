@@ -6,8 +6,9 @@ inside the actual client, but also, as a module, it can be turned on as part of 
 As the user specified (2026-12-03):
 - ✅ **ID Verification page** (the web's list + detail): `components/id-check/id-check-list-screen.tsx` +
   `id-check-person-screen.tsx`, reachable two ways:
-  - **Clients → shield button** (white 40px tile left of the "+", shown when the CMS allows ID checks) →
-    `/clients/id-checks` (inside the Clients stack, "‹ Clients" goes back);
+  - **Clients → "ID Verification" button**: under the Client Records title, a row of two equal 44pt buttons,
+    **Add client** (org-colour fill) · **ID Verification** (white, shield). One alone takes the full width (staff can't
+    add; no ID access → no ID button). → `/clients/id-checks` (inside the Clients stack, "‹ Clients" goes back);
   - **ID Check tab** in the bottom bar, **after Revenue** → `/id-check`. Shown only when the CMS allows ID checks **and**
     the adviser switched it on in **Settings → Features → ID Check tab** (**off by default**).
 - ✅ **ID Check section inside a client record** (extra): shown whenever the CMS allows ID checks (not tied to the switch).
@@ -65,7 +66,9 @@ before sending.
   Features group appears only when the CMS allows ID checks. Flipping it shows / hides the tab straight away.
 
 **ID Verification list** (`id-check-list-screen.tsx`): title + count + **+ New ID check** (same sheet, empty form; after
-sending it opens the new person), search (name / email / mobile, 350 ms debounce), status chips (All · Verified · In
+sending it opens the new person; this sheet also offers the web's third option, **Generic link**), a **Generic link**
+card (`GET {v}/intake-link`: one reusable link for emails, the client enters their own details and confirms an SMS code;
+the CMS creates it on first ask; hidden on 403) with **Share** / **Open**, search (name / email / mobile, 350 ms debounce), status chips (All · Verified · In
 progress · Not verified · Pending → `status=`), cards (monogram, name, status badge, email · mobile, "Requested …",
 "Report updated"), 20 a page, newest request first, pull to refresh. **Person screen** (`id-check-person-screen.tsx`):
 name header + the same status / checks / requests view as the client section.
@@ -86,7 +89,10 @@ name header + the same status / checks / requests view as the client section.
 - Query keys: `qk.idChecks / idCheckAccess / idCheckLookup / idCheck`, all under `["id-check", adviceId]`.
 
 **Not in the app (web has them):** the liveness **video** player (needs an authenticated video stream), the
-"generic link" for emails (`intake-link`), the list's watchlist / report filters and sort options.
+list's watchlist / report filters and sort options.
+
+Links (personal, a live request's, generic) all use `components/id-check/shareable-link.tsx`: the URL in a soft box +
+**Share** (share sheet, which has Copy) + **Open** (in-app browser), like the web's copy / open icons.
 
 **No new native modules** (expo-file-system + expo-sharing were already in the build).
 
