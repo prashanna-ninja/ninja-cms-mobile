@@ -24,6 +24,7 @@ Feature docs (added as each page/feature is built):
 15. [15-PRIVACY-POLICY.md](15-PRIVACY-POLICY.md) — ⭐ privacy policy text to publish (with `[TO CONFIRM]` gaps) + why each part is there
 - [site/README.md](site/README.md) — ⭐ brief + prompt for the ninjacms.com.au website (landing, support, privacy policy text)
 16. [16-APP-STORE-REVIEW.md](16-APP-STORE-REVIEW.md) — ⭐ App Review notes, Q3–Q7, App Privacy labels, Play data safety, checklist, CMS prompt, risks
+17. [17-ID-CHECK.md](17-ID-CHECK.md) — ID Check (web ID Verification) on the client record: access, API, screens
 
 Living docs:
 

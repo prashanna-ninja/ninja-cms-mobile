@@ -10,7 +10,7 @@ and what to build next. Keep it current at the end of every step.
 > **Status (2026-11-30, CMS synced to `9cd0ba9`):** ✅ Login + org selection, portal home (Notices), **Clients** (list + full client record,
 > add / edit / archive / delete, fact find edit + PDF), **Workflows** (list, board, add client, client on a board,
 > new workflow from templates), **Revenue** (My Revenue + Map Clients), Settings (+ Help & support, Privacy policy),
-> per-org app icons (iOS + Android).
+> per-org app icons (iOS + Android). **ID Check** on the client record (2026-12-03, docs/17).
 > 🚀 **App Store 1.0.0:** the submission pack is ready (docs/16), the website ninjacms.com.au is live, and the reviewer
 > account is verified on production. The user is building and submitting; check its review status first (§8 item 0).
 > ⚠️ Most features were verified with mocked CMS responses on web. See §8 for the device-test checklist.
@@ -161,6 +161,10 @@ Folder conventions: [docs/02-SETUP-AND-STRUCTURE.md](docs/02-SETUP-AND-STRUCTURE
 
 > ✅ `SUPPORT_EMAIL` = **`support@ninjacms.com.au`** (since 2026-10-19), the same address as the live privacy policy.
 
+000. 🆕 **2026-12-03: ID Check** (web ID Verification) on the client record: built, typechecked, **not device-tested**
+   (needs an org with the ID verification module on and an adviser with ID Verification on). Part 2, an ID check
+   module "in the menu", waits on the client: where it goes and which switch turns it on (docs/17, top). `ref/cms` moved
+   to `5e714def`: revenue commits #171–#176 still to sweep (gotcha 18).
 00. ⚠️ **2026-11-30: CMS synced to `9cd0ba9`** (146 commits). Revenue tab fixed (CMS now requires `adviceId` on
    `/api/my-revenue/*`); full route sweep done, small consent/role fixes (see the log). Needs a device check + a new
    store build. New on the web, not in the app: consent fees + "not required", file tags, client ownership.

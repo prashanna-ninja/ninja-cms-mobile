@@ -5,6 +5,22 @@ what changed, why, and anything worth remembering. This is our project memory.
 
 ---
 
+## 2026-12-03 — ID Check on the client record (web "ID Verification"), part 1 of the client's request
+
+- Client asked for ID checks "inside the actual client" and "as a module … turned on as part of the menu". Built the
+  first part: an **ID Check** pill on the client record (after Overview, hidden on 403), same features as the web's
+  verification detail: request (SMS or personal link), send again, edit details, revoke, status + check results +
+  request timeline + pre-check answers, report / ID document PDFs via the share sheet. docs/17-ID-CHECK.md.
+- Key fact: a `VerificationClient` is **not linked** to a `Client` record; it is keyed by adviser + org + **email**, so
+  the app matches by the record's email (no email → "Add an email first").
+- Access = org "ID verification" module on + the adviser's (or linked staff's) ID Verification switch in Manage Members.
+- Not built: the menu module (waiting on where it goes), the liveness video, the generic email link.
+- No new native modules. Icons added: BadgeCheck, CircleMinus, CircleX, Clock, Send, ShieldAlert.
+- `ref/cms` is now at `5e714def` (2026-12-02); the commits since `9cd0ba9` are revenue (#171–#176), not checked yet
+  against the app (gotcha 18).
+
+---
+
 ## 2026-11-30 — Revenue still hidden: the org has no licensee (data, not code)
 
 - The `adviceId` fix was right but not enough for some orgs. A **read-only** query of the dev CMS database showed the
