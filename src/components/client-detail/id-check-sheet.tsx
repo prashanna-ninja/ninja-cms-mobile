@@ -1,11 +1,12 @@
 import * as React from "react";
-import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View, type ViewStyle } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useSendIdCheck, useUpdateIdCheckContact } from "@/api/id-check.api";
+import { useIdCheckIntakeLink, useSendIdCheck, useUpdateIdCheckContact } from "@/api/id-check.api";
 import { C, F, PillButton, errorMessage, text } from "@/components/client-detail/ui";
+import { ShareableLink } from "@/components/id-check/shareable-link";
 import { normaliseAuMobile } from "@/lib/id-check/format";
-import { Check, Link2, Pencil, Send, Share2 } from "@/lib/icons";
+import { Check, Link2, Pencil, Send, Users } from "@/lib/icons";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import type { IdCheckContact, IdCheckSendResult } from "@/types/id-check.types";
 
@@ -17,15 +18,28 @@ const COPY: Record<IdCheckSheetMode, { title: string; hint: string }> = {
   edit: { title: "Edit ID check details", hint: "Fix a mistyped name, email or mobile. No new link is sent — use Send again for that." },
 };
 
-const DELIVERY = [
-  { sms: true, title: "Send by SMS", description: "Text the ID check link to the client's mobile.", icon: Send },
-  { sms: false, title: "Create a personal link", description: "Make a link for this client to share yourself.", icon: Link2 },
-] as const;
+type Delivery = "sms" | "link" | "generic";
+
+const DELIVERY: { key: Delivery; title: string; description: string; icon: typeof Send }[] = [
+  { key: "sms", title: "Send by SMS", description: "Text the ID check link to the client's mobile.", icon: Send },
+  { key: "link", title: "Create a personal link", description: "Make a link for this client to share yourself.", icon: Link2 },
+  {
+    key: "generic",
+    title: "Generic link",
+    description: "One reusable link for emails. The client enters their own details and confirms a code by SMS.",
+    icon: Users,
+  },
+];
+
+/** Web GenericVerificationLinkPanel copy. */
+export const GENERIC_LINK_HINT =
+  "Paste this into automated emails. The client enters their name, email and mobile, confirms a code by SMS, then completes ID verification.";
 
 /**
  * Request / send again / edit an ID check — the web's SendIdVerificationDialog and the "Send again" /
  * "Edit details" dialogs, as one bottom sheet. Mount it only while open (fresh state each time).
- * A personal link is shown with a Share button (share sheet → Copy, Mail, Messages…).
+ * A personal link is shown with Share / Open (share sheet → Copy, Mail, Messages…). `allowGeneric` adds the web's
+ * third option, the org's reusable **generic link** (GET …/verification/intake-link) — on the ID Verification page only.
  */
 export function IdCheckSheet({
   adviceId,
@@ -34,6 +48,7 @@ export function IdCheckSheet({
   initial,
   onClose,
   onSent,
+  allowGeneric,
 }: {
   adviceId: string;
   mode: IdCheckSheetMode;
@@ -42,13 +57,17 @@ export function IdCheckSheet({
   onClose: () => void;
   /** After a send: called once the sheet is closed (e.g. open the new person). */
   onSent?: (result: IdCheckSendResult) => void;
+  allowGeneric?: boolean;
 }) {
   const insets = useSafeAreaInsets();
   const { theme } = useOrgTheme();
   const send = useSendIdCheck(adviceId);
   const update = useUpdateIdCheckContact(adviceId, verificationClientId ?? "");
   const [form, setForm] = React.useState<IdCheckContact>(initial);
-  const [sms, setSms] = React.useState(true);
+  const [delivery, setDelivery] = React.useState<Delivery>("sms");
+  const sms = delivery === "sms";
+  const generic = delivery === "generic";
+  const options = allowGeneric ? DELIVERY : DELIVERY.filter((d) => d.key !== "generic");
   const [error, setError] = React.useState<string | null>(null);
   const [link, setLink] = React.useState<string | null>(null);
   const [sent, setSent] = React.useState<IdCheckSendResult | null>(null);
@@ -107,11 +126,6 @@ export function IdCheckSheet({
     );
   };
 
-  const shareLink = () => {
-    if (!link) return;
-    void Share.share(Platform.OS === "ios" ? { url: link } : { message: link });
-  };
-
   const copy = COPY[mode];
 
   return (
@@ -121,21 +135,25 @@ export function IdCheckSheet({
         <View style={{ backgroundColor: "#FFFFFF", borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, paddingBottom: insets.bottom + 14, maxHeight: "90%" }}>
           <View style={{ alignSelf: "center", width: 40, height: 4, borderRadius: 2, backgroundColor: "#DCE3EE", marginBottom: 12 }} />
           <View style={{ paddingHorizontal: 20, marginBottom: 12, gap: 3 }}>
-            <Text style={{ fontFamily: F.bold, fontSize: 18, color: C.ink }}>{link ? "ID check link ready" : copy.title}</Text>
+            <Text style={{ fontFamily: F.bold, fontSize: 18, color: C.ink }}>{link ? "ID check link ready" : generic ? "Generic link" : copy.title}</Text>
             <Text style={[text.meta, { fontSize: 13, lineHeight: 18 }]}>
-              {link ? "Share this link with your client. It opens the secure ID check on their phone." : copy.hint}
+              {link
+                ? "Share this link with your client. It opens the secure ID check on their phone."
+                : generic
+                  ? "Copy it into an email. The client identifies themselves before the ID check."
+                  : copy.hint}
             </Text>
           </View>
 
           <ScrollView contentContainerStyle={{ paddingHorizontal: 20, gap: 14, paddingBottom: 6 }} keyboardShouldPersistTaps="handled">
             {link ? (
-              <LinkBlock url={link} />
+              <ShareableLink url={link} label="ID check link" />
             ) : (
               <>
                 {mode !== "edit" ? (
                   <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
-                    {DELIVERY.map((d) => {
-                      const active = d.sms === sms;
+                    {options.map((d) => {
+                      const active = d.key === delivery;
                       const Icon = d.icon;
                       return (
                         <Pressable
@@ -143,7 +161,10 @@ export function IdCheckSheet({
                           accessibilityRole="radio"
                           accessibilityState={{ checked: active, disabled: pending }}
                           disabled={pending}
-                          onPress={() => setSms(d.sms)}
+                          onPress={() => {
+                            setDelivery(d.key);
+                            setError(null);
+                          }}
                           style={{
                             flexDirection: "row",
                             alignItems: "center",
@@ -182,6 +203,10 @@ export function IdCheckSheet({
                   </View>
                 ) : null}
 
+                {generic ? (
+                  <GenericLinkPanel adviceId={adviceId} />
+                ) : (
+                <>
                 <View style={{ flexDirection: "row", gap: 10 }}>
                   <Field label="First name" value={form.firstName} onChangeText={set("firstName")} editable={!pending} autoComplete="given-name" style={{ flex: 1 }} />
                   <Field label="Last name" value={form.lastName} onChangeText={set("lastName")} editable={!pending} autoComplete="family-name" style={{ flex: 1 }} />
@@ -194,16 +219,15 @@ export function IdCheckSheet({
                     <Text style={{ fontFamily: F.regular, fontSize: 13.5, lineHeight: 19, color: C.danger }}>{error}</Text>
                   </View>
                 ) : null}
+                </>
+                )}
               </>
             )}
           </ScrollView>
 
           <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, paddingHorizontal: 20, paddingTop: 12 }}>
-            {link ? (
-              <>
-                <PillButton label="Done" onPress={finish} />
-                <PillButton label="Share link" icon={Share2} filled color={theme.base} onPress={shareLink} />
-              </>
+            {link || generic ? (
+              <PillButton label="Done" filled color={theme.base} onPress={finish} />
             ) : (
               <>
                 <PillButton label="Cancel" onPress={onClose} disabled={pending} />
@@ -269,14 +293,22 @@ function Field({
   );
 }
 
-/** The link, selectable, in a soft box (web ShareableLinkBlock). */
-export function LinkBlock({ url }: { url: string }) {
+/** The org's reusable generic link (web GenericVerificationLinkPanel, `plain`). */
+export function GenericLinkPanel({ adviceId }: { adviceId: string }) {
+  const intake = useIdCheckIntakeLink(adviceId);
   return (
-    <View style={{ borderRadius: 14, borderWidth: 1, borderColor: "#E3EAF5", backgroundColor: "#FAFBFD", padding: 12, gap: 4 }}>
-      <Text style={text.label}>ID check link</Text>
-      <Text selectable style={{ fontFamily: F.medium, fontSize: 13.5, lineHeight: 19, color: C.ink }}>
-        {url}
-      </Text>
+    <View style={{ gap: 10 }}>
+      <Text style={{ fontFamily: F.regular, fontSize: 13, lineHeight: 18, color: C.muted }}>{GENERIC_LINK_HINT}</Text>
+      {intake.isPending ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 6 }}>
+          <ActivityIndicator size="small" color="#8A97B5" />
+          <Text style={text.meta}>Preparing link…</Text>
+        </View>
+      ) : intake.isError ? (
+        <Text style={{ fontFamily: F.regular, fontSize: 13, color: C.danger }}>{errorMessage(intake.error, "Could not load the generic link.")}</Text>
+      ) : (
+        <ShareableLink url={intake.data} label="Generic link" />
+      )}
     </View>
   );
 }

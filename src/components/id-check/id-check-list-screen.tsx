@@ -3,15 +3,16 @@ import { router } from "expo-router";
 import * as React from "react";
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 
-import { useIdCheckList, type IdCheckListFilters } from "@/api/id-check.api";
+import { useIdCheckIntakeLink, useIdCheckList, type IdCheckListFilters } from "@/api/id-check.api";
 import { AppHeader } from "@/components/app-header";
-import { IdCheckSheet } from "@/components/client-detail/id-check-sheet";
+import { GENERIC_LINK_HINT, IdCheckSheet } from "@/components/client-detail/id-check-sheet";
+import { ShareableLink } from "@/components/id-check/shareable-link";
 import { HeaderAddButton } from "@/components/header-add-button";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ApiError } from "@/lib/api-client";
 import { formatDateTime, nameInitials } from "@/lib/format";
 import { formatAuMobile, statusTone } from "@/lib/id-check/format";
-import { ArrowLeft, Bell, ChevronRight, Inbox, Search, ShieldCheck, X } from "@/lib/icons";
+import { ArrowLeft, Bell, ChevronRight, Inbox, Link2, Search, ShieldCheck, X } from "@/lib/icons";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import type { IdCheckListItem, IdCheckStatus } from "@/types/id-check.types";
 
@@ -93,10 +94,12 @@ export function IdCheckListScreen({ openPath, showBack }: { openPath: "/id-check
               </View>
             ) : null}
           </View>
-          <Text style={{ fontFamily: FONT.regular, fontSize: 13, color: "#7089B8" }}>Send and track ID checks.</Text>
+          <Text style={{ fontFamily: FONT.regular, fontSize: 13, color: "#7089B8" }}>{"Everyone you’ve sent an ID check to."}</Text>
         </View>
         <HeaderAddButton label="New ID check" onPress={() => setCreating(true)} />
       </View>
+
+      {org?.id ? <GenericLinkCard adviceId={org.id} /> : null}
 
       <View
         style={{
@@ -209,8 +212,46 @@ export function IdCheckListScreen({ openPath, showBack }: { openPath: "/id-check
           initial={EMPTY}
           onClose={() => setCreating(false)}
           onSent={(res) => open(res.clientId)}
+          allowGeneric
         />
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The org's reusable generic link, like the web panel above its list. Hidden when the CMS doesn't offer it (403);
+ * other errors show inline so the adviser knows the link didn't load.
+ */
+function GenericLinkCard({ adviceId }: { adviceId: string }) {
+  const { theme } = useOrgTheme();
+  const intake = useIdCheckIntakeLink(adviceId);
+  if (intake.error instanceof ApiError && intake.error.status === 403) return null;
+  return (
+    <View style={{ backgroundColor: "#FFFFFF", borderRadius: 18, borderWidth: 1, borderColor: "#E4EAF3", padding: 14, gap: 12 }}>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: theme.soft, alignItems: "center", justifyContent: "center" }}>
+          <Link2 size={15} color={theme.text} strokeWidth={2.1} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: FONT.semibold, fontSize: 14.5, color: "#0D1B3E" }}>Generic link</Text>
+          <Text style={{ fontFamily: FONT.regular, fontSize: 12.5, lineHeight: 17, color: "#7089B8" }}>{GENERIC_LINK_HINT}</Text>
+        </View>
+      </View>
+      {intake.isPending ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <ActivityIndicator size="small" color="#8A97B5" />
+          <Text style={{ fontFamily: FONT.regular, fontSize: 12.5, color: "#9AA6BF" }}>Preparing link…</Text>
+        </View>
+      ) : intake.isError ? (
+        <Pressable accessibilityRole="button" onPress={() => void intake.refetch()} hitSlop={6}>
+          <Text style={{ fontFamily: FONT.regular, fontSize: 13, color: "#DC2626" }}>
+            {`${intake.error instanceof Error ? intake.error.message : "Could not load the generic link."} Tap to retry.`}
+          </Text>
+        </Pressable>
+      ) : (
+        <ShareableLink url={intake.data} />
+      )}
     </View>
   );
 }

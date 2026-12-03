@@ -65,6 +65,20 @@ export function useIdCheckLookup(adviceId: string | undefined, email: string | n
   });
 }
 
+/**
+ * The generic link (web GenericVerificationLinkPanel): one reusable link for emails; the client enters their own
+ * details and confirms an SMS code. The CMS creates it on the first ask. 403 = not offered.
+ */
+export function useIdCheckIntakeLink(adviceId: string | undefined) {
+  return useQuery({
+    queryKey: qk.idCheckIntakeLink(adviceId ?? ""),
+    queryFn: () => apiFetch<{ linkUrl: string }>(`${base(adviceId!)}/intake-link`).then((r) => r.linkUrl),
+    enabled: !!adviceId,
+    retry: false,
+    staleTime: 5 * 60_000,
+  });
+}
+
 /** Status, check results and every request. Polls while a check is still running (web: every 4 s). */
 export function useIdCheckDetail(adviceId: string | undefined, verificationClientId: string | undefined) {
   return useQuery({

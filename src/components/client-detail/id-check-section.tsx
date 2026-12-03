@@ -1,9 +1,10 @@
 import { router } from "expo-router";
 import * as React from "react";
-import { Alert, Platform, Pressable, Share, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 
 import { useIdCheckDetail, useIdCheckLookup, useRevokeIdCheckRun } from "@/api/id-check.api";
-import { IdCheckSheet, LinkBlock, type IdCheckSheetMode } from "@/components/client-detail/id-check-sheet";
+import { IdCheckSheet, type IdCheckSheetMode } from "@/components/client-detail/id-check-sheet";
+import { ShareableLink } from "@/components/id-check/shareable-link";
 import { C, Card, ErrorNote, F, Loading, PillButton, errorMessage, text } from "@/components/client-detail/ui";
 import { formatCalendarDate, formatDateTime } from "@/lib/format";
 import { PRE_CHECK_QUESTIONS, checkTone, formatAuMobile, runStatus, splitName, statusTone } from "@/lib/id-check/format";
@@ -22,7 +23,6 @@ import {
   Pencil,
   Phone,
   Send,
-  Share2,
   ShieldAlert,
   ShieldCheck,
   X,
@@ -360,11 +360,6 @@ function RunItem({
       },
     ]);
 
-  const shareLink = () => {
-    if (!run.linkUrl) return;
-    void Share.share(Platform.OS === "ios" ? { url: run.linkUrl } : { message: run.linkUrl });
-  };
-
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: C.hairline }}>
       <Pressable
@@ -392,9 +387,8 @@ function RunItem({
 
           {live ? (
             <View style={{ gap: 10 }}>
-              {run.linkUrl ? <LinkBlock url={run.linkUrl} /> : null}
+              {run.linkUrl ? <ShareableLink url={run.linkUrl} label="Client link" /> : null}
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-                {run.linkUrl ? <PillButton label="Share link" icon={Share2} color={theme.text} onPress={shareLink} /> : null}
                 <PillButton label={revoke.isPending ? "Revoking…" : "Revoke"} icon={X} tone="danger" onPress={confirmRevoke} disabled={revoke.isPending} />
               </View>
             </View>

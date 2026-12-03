@@ -8,11 +8,11 @@ import { useIdCheckAccess } from "@/api/id-check.api";
 import { AppHeader } from "@/components/app-header";
 import { ClientCard } from "@/components/clients/client-card";
 import { OptionSheet, type SheetOption } from "@/components/clients/option-sheet";
-import { HeaderAddButton } from "@/components/header-add-button";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { CLIENT_SOURCES, CLIENT_TYPES, clientSourceLabel, clientTypeLabel } from "@/lib/clients";
 import { ApiError } from "@/lib/api-client";
-import { ChevronDown, Contact, Inbox, Search, ShieldCheck, X } from "@/lib/icons";
+import { ChevronDown, Contact, Inbox, Plus, Search, ShieldCheck, X } from "@/lib/icons";
+import { mix } from "@/lib/org-theme";
 import { useOrgTheme } from "@/providers/org-theme-provider";
 import { useSession } from "@/providers/session-provider";
 import {
@@ -124,9 +124,15 @@ export default function ClientRecordsScreen() {
           </View>
           <Text style={{ fontFamily: FONT.regular, fontSize: 13, color: "#7089B8" }}>Client profiles, fact finds, and notes.</Text>
         </View>
-        {canIdCheck ? <HeaderIconButton label="ID Verification" icon={ShieldCheck} onPress={() => router.push("/clients/id-checks")} /> : null}
-        {canAdd ? <HeaderAddButton label="Add client" onPress={() => router.push("/clients/new")} /> : null}
       </View>
+
+      {/* Actions — two equal buttons (or one, full width): Add client (primary) · ID Verification */}
+      {canAdd || canIdCheck ? (
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          {canAdd ? <ActionButton label="Add client" icon={Plus} primary onPress={() => router.push("/clients/new")} /> : null}
+          {canIdCheck ? <ActionButton label="ID Verification" icon={ShieldCheck} onPress={() => router.push("/clients/id-checks")} /> : null}
+        </View>
+      ) : null}
 
       {/* Search */}
       <View
@@ -316,18 +322,25 @@ export default function ClientRecordsScreen() {
   );
 }
 
-/** A quiet 40px header tile (white, hairline border, org-tinted icon) beside the "+" — secondary to it. */
-function HeaderIconButton({
+/**
+ * A half-width header action (44pt). Primary = org-colour fill (deepened a touch, like HeaderAddButton) with white
+ * text; secondary = white with a hairline border and org-tinted icon. Hand-tracked pressed state (NativeWind).
+ */
+function ActionButton({
   label,
   icon: Icon,
   onPress,
+  primary,
 }: {
   label: string;
   icon: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
   onPress: () => void;
+  primary?: boolean;
 }) {
   const { theme } = useOrgTheme();
   const [pressed, setPressed] = React.useState(false);
+  const fill = mix(theme.base, "#000000", pressed ? 0.16 : 0.06);
+  const fg = primary ? theme.onBase : "#0D1B3E";
   return (
     <Pressable
       accessibilityRole="button"
@@ -335,20 +348,29 @@ function HeaderIconButton({
       onPress={onPress}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
-      hitSlop={6}
       style={{
-        width: 40,
-        height: 40,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: "#DCE3EE",
-        backgroundColor: pressed ? theme.soft : "#FFFFFF",
+        flex: 1,
+        height: 44,
+        flexDirection: "row",
         alignItems: "center",
         justifyContent: "center",
-        transform: [{ scale: pressed ? 0.94 : 1 }],
+        gap: 8,
+        borderRadius: 12,
+        borderWidth: primary ? 0 : 1,
+        borderColor: "#DCE3EE",
+        backgroundColor: primary ? fill : pressed ? theme.soft : "#FFFFFF",
+        shadowColor: primary ? fill : "#0D1B3E",
+        shadowOpacity: primary ? 0.22 : 0.04,
+        shadowRadius: primary ? 5 : 3,
+        shadowOffset: { width: 0, height: primary ? 2 : 1 },
+        elevation: primary ? 2 : 0,
+        transform: [{ scale: pressed ? 0.98 : 1 }],
       }}
     >
-      <Icon size={19} color={theme.text} strokeWidth={2.1} />
+      <Icon size={17} color={primary ? theme.onBase : theme.text} strokeWidth={2.3} />
+      <Text numberOfLines={1} style={{ fontFamily: FONT.semibold, fontSize: 14.5, color: fg }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

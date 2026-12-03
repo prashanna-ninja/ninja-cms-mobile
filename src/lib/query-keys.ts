@@ -52,6 +52,8 @@ export const qk = {
   idCheckAccess: (adviceId: string) => ["id-check", adviceId, "access"] as const,
   /** GET …/verification?q&status&page (infinite) — the ID Verification list. */
   idCheckList: (adviceId: string, filters: object) => ["id-check", adviceId, "list", filters] as const,
+  /** GET …/verification/intake-link — the org's reusable generic link (created on first ask). */
+  idCheckIntakeLink: (adviceId: string) => ["id-check", adviceId, "intake-link"] as const,
   /** GET …/verification?q=<email> — the ID check person for a client record's email. */
   idCheckLookup: (adviceId: string, email: string) => ["id-check", adviceId, "lookup", email] as const,
   /** GET …/verification/[verificationClientId] — status, checks, request history. */
